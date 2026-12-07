@@ -19,7 +19,7 @@ export default function AssistantWidget() {
         >
           <header className="assistant-widget-header">
             <div className="assistant-widget-avatar" aria-hidden="true">
-              <Bot size={17} strokeWidth={1.9} />
+              <Bot size={16} strokeWidth={1.9} />
             </div>
             <div className="assistant-widget-heading">
               <strong>Assistente PontoNexo</strong>
@@ -33,7 +33,7 @@ export default function AssistantWidget() {
               aria-label="Fechar assistente"
               onClick={() => setOpen(false)}
             >
-              <X size={15} aria-hidden="true" />
+              <X size={14} aria-hidden="true" />
             </button>
           </header>
 
@@ -47,7 +47,7 @@ export default function AssistantWidget() {
               go("assistant");
             }}
           >
-            <span>Abrir página completa do assistente</span>
+            <span>Abrir página completa</span>
             <ArrowUpRight size={13} aria-hidden="true" />
           </button>
         </section>
@@ -56,17 +56,15 @@ export default function AssistantWidget() {
       <button
         type="button"
         className={`assistant-widget-launcher${open ? " is-open" : ""}`}
-        aria-label={open ? "Fechar assistente" : "Abrir assistente"}
+        aria-label={open ? "Fechar assistente" : "Abrir assistente PontoNexo"}
         aria-expanded={open}
+        title="Assistente PontoNexo"
         onClick={() => setOpen((value) => !value)}
       >
         {open ? (
-          <X size={18} strokeWidth={1.9} aria-hidden="true" />
+          <X size={17} strokeWidth={1.9} aria-hidden="true" />
         ) : (
-          <>
-            <MessageSquare size={16} strokeWidth={1.9} aria-hidden="true" />
-            <span>Assistente</span>
-          </>
+          <MessageSquare size={17} strokeWidth={1.9} aria-hidden="true" />
         )}
       </button>
     </div>

@@ -1,4 +1,4 @@
-import { Bot, Trash2, ShieldAlert } from "lucide-react";
+import { Bot, Trash2 } from "lucide-react";
 import { roles, useApp } from "../../contexto/ContextoApp";
 import PageHeader from "../../componentes/CabecalhoPagina/CabecalhoPagina";
 import { useAssistantChat } from "./AssistantChatContext";
@@ -16,8 +16,9 @@ export default function Assistant() {
         description="Orientação operacional sobre registro de ponto, banco de horas, justificativas e políticas de home office."
         actions={
           <>
-            <span className="badge info">
-              Contexto: {roles[role].shortLabel}
+            <span className="inline-indicator">
+              <span className="inline-indicator-dot ok" />
+              {roles[role].shortLabel}
             </span>
             {history.length > 0 && (
               <button
@@ -26,7 +27,7 @@ export default function Assistant() {
                 onClick={clearHistory}
                 disabled={isLoading}
               >
-                <Trash2 size={14} aria-hidden="true" />
+                <Trash2 size={13} aria-hidden="true" />
                 <span>Limpar conversa</span>
               </button>
             )}
@@ -41,7 +42,7 @@ export default function Assistant() {
         <div className="assistant-workspace-card-header">
           <div className="assistant-workspace-agent">
             <span className="assistant-workspace-agent-icon" aria-hidden="true">
-              <Bot size={18} strokeWidth={1.9} />
+              <Bot size={16} strokeWidth={1.85} />
             </span>
             <div>
               <strong>Assistente PontoNexo</strong>
@@ -52,7 +53,7 @@ export default function Assistant() {
                         ? "interação registrada"
                         : "interações registradas"
                     }`
-                  : "Disponível para consultas operacionais"}
+                  : "Consultas operacionais e atalhos rápidos"}
               </span>
             </div>
           </div>
@@ -62,13 +63,10 @@ export default function Assistant() {
         <ChatConversation />
       </section>
 
-      <div className="assistant-workspace-footnote">
-        <ShieldAlert size={13} aria-hidden="true" />
-        <span>
-          As respostas orientam o uso da plataforma. Deliberações, abonos e
-          aprovações permanecem sob responsabilidade do RH e das lideranças.
-        </span>
-      </div>
+      <p className="assistant-workspace-footnote">
+        As respostas orientam o uso da plataforma. Deliberações, abonos e
+        aprovações permanecem sob responsabilidade do RH e das lideranças.
+      </p>
     </div>
   );
 }
