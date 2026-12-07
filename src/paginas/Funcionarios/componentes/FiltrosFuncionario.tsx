@@ -30,9 +30,9 @@ export default function EmployeeFilters({
   const hasFilters = Boolean(q || d || m || s);
 
   return (
-    <div className="toolbar-surface emp-filter-toolbar">
-      <div className="search-input-wrap emp-search-primary">
-        <Search size={15} className="search-input-icon" aria-hidden="true" />
+    <div className="table-filter-bar">
+      <div className="search-input-wrap">
+        <Search size={14} className="search-input-icon" aria-hidden="true" />
         <input
           type="search"
           aria-label="Pesquisar por nome, matrícula, cargo ou departamento"
@@ -80,8 +80,8 @@ export default function EmployeeFilters({
         </select>
 
         {hasFilters && (
-          <button type="button" className="btn sm" onClick={onClear}>
-            <RotateCcw size={13} aria-hidden="true" />
+          <button type="button" className="btn sm ghost" onClick={onClear}>
+            <RotateCcw size={12.5} aria-hidden="true" />
             <span>Limpar</span>
           </button>
         )}

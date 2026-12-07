@@ -29,15 +29,9 @@ export default function EmployeeScheduleGrid({
       .toUpperCase();
 
   return (
-    <section className="surface-panel" aria-label="Escala semanal da equipe">
-      <div className="surface-panel-header">
-        <div className="surface-panel-title-group">
-          <h2>Escala semanal · 26 a 30 de outubro</h2>
-          <span className="surface-panel-subtitle">
-            Distribuição presencial e remota prevista por colaborador
-          </span>
-        </div>
-
+    <div aria-label="Escala semanal da equipe">
+      <div className="schedule-subbar">
+        <span>Semana de 26 a 30 de outubro de 2026</span>
         <div className="schedule-legend" aria-label="Legenda da escala">
           <span>
             <i className="schedule-dot presencial" />
@@ -58,7 +52,7 @@ export default function EmployeeScheduleGrid({
         <table className="schedule-grid-table">
           <thead>
             <tr>
-              <th className="schedule-employee-heading" style={{ minWidth: 220 }}>
+              <th className="schedule-employee-heading" style={{ minWidth: 210 }}>
                 Funcionário
               </th>
               {weekDays.map((w, dayIdx) => (
@@ -72,7 +66,7 @@ export default function EmployeeScheduleGrid({
             </tr>
           </thead>
           <tbody>
-            {list.map((e, idx) => {
+            {list.map((e) => {
               const isRemoteValid = e.remote.allowed && e.remote.until >= TODAY;
               const times =
                 e.schedule.split(" ")[0] + " - " + e.schedule.split(" ")[2];
@@ -86,9 +80,7 @@ export default function EmployeeScheduleGrid({
                 >
                   <td>
                     <div className="emp-cell">
-                      <div className={`emp-avatar alt-${idx % 4}`}>
-                        {getInitials(e.name)}
-                      </div>
+                      <div className="emp-avatar">{getInitials(e.name)}</div>
                       <div className="emp-cell-copy">
                         <strong>{e.name}</strong>
                         <div className="cell-sub">
@@ -152,6 +144,6 @@ export default function EmployeeScheduleGrid({
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
   );
 }
