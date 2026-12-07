@@ -1,11 +1,4 @@
-import {
-  Users,
-  Clock,
-  AlertCircle,
-  Fingerprint,
-  ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
+import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { Page } from "../../../tipos";
 import { DashboardAnalytics, formatHours } from "../dadosAnaliticos";
 
@@ -21,39 +14,35 @@ export default function KpiCards({ analytics, go }: KpiCardsProps) {
     (m) => m.modality === "Convencional",
   );
 
-  const attendanceValueTone =
+  const attendanceDotTone =
     analytics.attendancePct >= analytics.attendanceTargetPct
-      ? "tone-ok"
+      ? "ok"
       : analytics.attendancePct >= 85
-        ? ""
-        : "tone-warn";
+        ? "blue"
+        : "warn";
 
   const hasDelta = analytics.attendanceDeltaPct !== null;
   const delta = analytics.attendanceDeltaPct ?? 0;
 
   return (
     <section
-      className="kpi-grid"
+      className="metric-strip"
       aria-label="Indicadores principais do período"
     >
       {/* 1. Frequência */}
       <button
         type="button"
-        className="kpi-card"
+        className="metric-cell"
         onClick={() => go("employees")}
         title="Consultar quadro de funcionários"
       >
-        <div className="kpi-card-top">
-          <span className="kpi-card-label">Frequência</span>
-          <span className="kpi-icon-box blue">
-            <Users size={15} strokeWidth={1.9} aria-hidden="true" />
-          </span>
-        </div>
+        <span className="metric-label">
+          <span className={`metric-dot ${attendanceDotTone}`} />
+          Frequência
+        </span>
 
-        <div className="kpi-card-main">
-          <strong className={`kpi-card-value ${attendanceValueTone}`}>
-            {analytics.attendancePct}%
-          </strong>
+        <div className="metric-value-row">
+          <strong className="metric-value">{analytics.attendancePct}%</strong>
           {hasDelta && (
             <span
               className={`kpi-delta-tag ${
@@ -62,139 +51,107 @@ export default function KpiCards({ analytics, go }: KpiCardsProps) {
               title={`Referência anterior: ${analytics.previousAttendancePct}%`}
             >
               {delta > 0 ? (
-                <ArrowUpRight size={13} aria-hidden="true" />
+                <ArrowUpRight size={12} aria-hidden="true" />
               ) : delta < 0 ? (
-                <ArrowDownRight size={13} aria-hidden="true" />
+                <ArrowDownRight size={12} aria-hidden="true" />
               ) : null}
               {delta > 0 ? `+${delta} pp` : delta < 0 ? `${delta} pp` : "Estável"}
             </span>
           )}
         </div>
 
-        <div className="kpi-card-foot">
-          <span>
-            Meta <strong>{analytics.attendanceTargetPct}%</strong>
-          </span>
-          <span>
-            Em turno{" "}
-            <strong>
-              {analytics.inShiftCount}/{analytics.activeEmployeesCount}
-            </strong>
-          </span>
-        </div>
+        <span className="metric-sub">
+          Meta <strong>{analytics.attendanceTargetPct}%</strong> ·{" "}
+          <strong>
+            {analytics.inShiftCount}/{analytics.activeEmployeesCount}
+          </strong>{" "}
+          em turno
+        </span>
       </button>
 
       {/* 2. Horas trabalhadas */}
       <button
         type="button"
-        className="kpi-card"
+        className="metric-cell"
         onClick={() => go("punch")}
         title="Abrir Central de ponto"
       >
-        <div className="kpi-card-top">
-          <span className="kpi-card-label">Horas trabalhadas</span>
-          <span className="kpi-icon-box">
-            <Clock size={15} strokeWidth={1.9} aria-hidden="true" />
-          </span>
-        </div>
+        <span className="metric-label">
+          <span className="metric-dot blue" />
+          Horas trabalhadas
+        </span>
 
-        <div className="kpi-card-main">
-          <strong className="kpi-card-value">
+        <div className="metric-value-row">
+          <strong className="metric-value">
             {formatHours(analytics.totalWorkedHours)}
           </strong>
-          <span className="kpi-inline-note">
-            de {formatHours(analytics.totalExpectedHours)}
-          </span>
         </div>
 
-        <div className="kpi-card-foot">
-          <span>
-            Média <strong>{formatHours(analytics.avgWorkedHoursPerEmp)}</strong>
-          </span>
-          <span>
-            Extras <strong>{formatHours(analytics.totalOvertimeHours)}</strong>
-          </span>
-        </div>
+        <span className="metric-sub">
+          de <strong>{formatHours(analytics.totalExpectedHours)}</strong>{" "}
+          previstas · <strong>+{formatHours(analytics.totalOvertimeHours)}</strong>{" "}
+          extras
+        </span>
       </button>
 
       {/* 3. Ocorrências abertas */}
       <button
         type="button"
-        className="kpi-card"
+        className="metric-cell"
         onClick={() =>
           go("occurrences", analytics.openOccurrences > 0 ? { open: "1" } : {})
         }
         title="Gerenciar ocorrências"
       >
-        <div className="kpi-card-top">
-          <span className="kpi-card-label">Ocorrências abertas</span>
+        <span className="metric-label">
           <span
-            className={`kpi-icon-box ${
-              analytics.openOccurrences > 0 ? "warn" : "ok"
+            className={`metric-dot ${
+              analytics.openOccurrences > 0 ? "bad" : "ok"
             }`}
-          >
-            <AlertCircle size={15} strokeWidth={1.9} aria-hidden="true" />
-          </span>
-        </div>
+          />
+          Ocorrências abertas
+        </span>
 
-        <div className="kpi-card-main">
-          <strong
-            className={`kpi-card-value ${
-              analytics.openOccurrences > 0 ? "tone-bad" : "tone-ok"
-            }`}
-          >
-            {analytics.openOccurrences}
-          </strong>
+        <div className="metric-value-row">
+          <strong className="metric-value">{analytics.openOccurrences}</strong>
           <span className="kpi-inline-note">
-            {analytics.resolvedOccurrences} resolvidas de{" "}
-            {analytics.totalOccurrences}
+            {analytics.resolvedOccurrences} resolvida
+            {analytics.resolvedOccurrences === 1 ? "" : "s"}
           </span>
         </div>
 
-        <div className="kpi-card-foot">
-          <span>
-            Incompletos <strong>{analytics.incompleteCount}</strong>
-          </span>
-          <span>
-            Atrasos/faltas <strong>{analytics.delaysAndAbsencesCount}</strong>
-          </span>
-        </div>
+        <span className="metric-sub">
+          <strong>{analytics.incompleteCount}</strong> incompletos ·{" "}
+          <strong>{analytics.delaysAndAbsencesCount}</strong> atrasos/faltas
+        </span>
       </button>
 
       {/* 4. Registros de ponto */}
       <button
         type="button"
-        className="kpi-card"
+        className="metric-cell"
         onClick={() => go("punch")}
         title="Consultar registros de ponto"
       >
-        <div className="kpi-card-top">
-          <span className="kpi-card-label">Registros de ponto</span>
-          <span className="kpi-icon-box">
-            <Fingerprint size={15} strokeWidth={1.9} aria-hidden="true" />
-          </span>
-        </div>
+        <span className="metric-label">
+          <span className="metric-dot" />
+          Registros de ponto
+        </span>
 
-        <div className="kpi-card-main">
-          <strong className="kpi-card-value">
+        <div className="metric-value-row">
+          <strong className="metric-value">
             {analytics.totalPunchRecords}
           </strong>
           <span className="kpi-inline-note">
-            +{analytics.totalAccessOnlyRecords} acessos físicos
+            +{analytics.totalAccessOnlyRecords} acessos
           </span>
         </div>
 
-        <div className="kpi-card-foot">
-          <span>
-            Dig. <strong>{digMod?.punchCount ?? 0}</strong>
-          </span>
-          <span>
-            Catraca <strong>{catMod?.punchCount ?? 0}</strong>
-          </span>
-          <span>
-            REP <strong>{convMod?.punchCount ?? 0}</strong>
-          </span>
-        </div>
+        <span className="metric-sub">
+          <strong>{digMod?.punchCount ?? 0}</strong> dig. ·{" "}
+          <strong>{catMod?.punchCount ?? 0}</strong> catraca ·{" "}
+          <strong>{convMod?.punchCount ?? 0}</strong> REP
+        </span>
       </button>
     </section>
   );

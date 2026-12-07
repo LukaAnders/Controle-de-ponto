@@ -1,19 +1,11 @@
-import {
-  AlertOctagon,
-  FileClock,
-  ClockAlert,
-  Laptop,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { Occ, OccType, Page } from "../../../tipos";
 
 interface PendencyCategory {
   id: string;
   type: OccType;
   title: string;
-  subtitle: string;
-  tone: "bad" | "warn" | "info";
-  icon: typeof AlertOctagon;
+  tone: "bad" | "warn" | "blue";
   filter: (o: Occ) => boolean;
 }
 
@@ -22,36 +14,28 @@ const pendingCategories: PendencyCategory[] = [
     id: "incompleto",
     type: "incompleto",
     title: "Registros incompletos",
-    subtitle: "Marcações sem entrada, pausa ou saída",
     tone: "bad",
-    icon: AlertOctagon,
     filter: (o) => o.type === "incompleto",
   },
   {
     id: "justificativa-pendente",
     type: "justificativa",
     title: "Justificativas pendentes",
-    subtitle: "Solicitações aguardando deliberação",
     tone: "warn",
-    icon: FileClock,
     filter: (o) => o.type === "justificativa" && o.status === "Pendente",
   },
   {
     id: "atrasos-analise",
     type: "justificativa",
     title: "Ocorrências em análise",
-    subtitle: "Casos em verificação com liderança",
-    tone: "warn",
-    icon: ClockAlert,
+    tone: "blue",
     filter: (o) => o.type === "justificativa" && o.status === "Em análise",
   },
   {
     id: "outras-solicitacoes",
     type: "homeoffice",
     title: "Autorizações remotas",
-    subtitle: "Pedidos de home office em aberto",
-    tone: "info",
-    icon: Laptop,
+    tone: "warn",
     filter: (o) => o.type === "homeoffice",
   },
 ];
@@ -67,15 +51,13 @@ export default function RhPrioritiesTable({
 }: RhPrioritiesTableProps) {
   return (
     <section
-      className="surface-panel"
+      className="triage-bar-section"
       aria-labelledby="rh-pendencies-heading"
     >
-      <div className="surface-panel-header">
-        <div className="surface-panel-title-group">
+      <div className="triage-bar-head">
+        <div className="triage-bar-title">
           <h2 id="rh-pendencies-heading">Pendências prioritárias do RH</h2>
-          <span className="surface-panel-subtitle">
-            Itens que aguardam análise ou deliberação administrativa
-          </span>
+          <span>Fila ativa para triagem e deliberação</span>
         </div>
 
         <button
@@ -83,14 +65,13 @@ export default function RhPrioritiesTable({
           className="btn-link"
           onClick={() => go("occurrences", { open: "1" })}
         >
-          <span>Ver fila completa ({openOccs.length})</span>
-          <ArrowRight size={14} aria-hidden="true" />
+          <span>Abrir todas ({openOccs.length})</span>
+          <ArrowRight size={13} aria-hidden="true" />
         </button>
       </div>
 
-      <div className="priority-strip">
+      <div className="triage-strip">
         {pendingCategories.map((item) => {
-          const Icon = item.icon;
           const cases = openOccs.filter(item.filter);
           const count = cases.length;
           const uniqueEmpCount = new Set(cases.map((o) => o.empId)).size;
@@ -100,36 +81,44 @@ export default function RhPrioritiesTable({
             <button
               key={item.id}
               type="button"
-              className={`priority-strip-item ${
-                hasItems ? `has-${item.tone}` : "is-clear"
-              }`}
+              className="triage-item"
               onClick={() =>
                 go("occurrences", { type: item.type, open: "1" })
               }
             >
-              <div className="priority-item-head">
-                <span className={`priority-item-icon ${hasItems ? item.tone : "ok"}`}>
-                  <Icon size={15} strokeWidth={1.9} aria-hidden="true" />
-                </span>
-                <strong className="priority-item-count tabular">{count}</strong>
-                <span className="priority-item-meta">
-                  {hasItems
-                    ? `${uniqueEmpCount} ${
-                        uniqueEmpCount === 1 ? "colab." : "colabs."
-                      }`
-                    : "Em dia"}
-                </span>
+              <div className="triage-item-left">
+                <span
+                  className={`metric-dot ${hasItems ? item.tone : "ok"}`}
+                  aria-hidden="true"
+                />
+                <div className="triage-item-copy">
+                  <strong>{item.title}</strong>
+                  <small>
+                    {hasItems
+                      ? `${uniqueEmpCount} ${
+                          uniqueEmpCount === 1
+                            ? "colaborador"
+                            : "colaboradores"
+                        }`
+                      : "Regularizado"}
+                  </small>
+                </div>
               </div>
 
-              <div className="priority-item-copy">
-                <strong>{item.title}</strong>
-                <span>{item.subtitle}</span>
+              <div className="triage-item-right">
+                <span
+                  className={`triage-count tabular ${
+                    hasItems && item.tone === "bad" ? "is-urgent" : ""
+                  }`}
+                >
+                  {count}
+                </span>
+                <ChevronRight
+                  size={14}
+                  className="triage-chevron"
+                  aria-hidden="true"
+                />
               </div>
-
-              <span className="priority-item-cta">
-                {hasItems ? "Analisar" : "Consultar"}
-                <ArrowRight size={13} aria-hidden="true" />
-              </span>
             </button>
           );
         })}

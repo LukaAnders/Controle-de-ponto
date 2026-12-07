@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ArrowRight } from "lucide-react";
+import { Search, ArrowRight, ChevronRight } from "lucide-react";
 import { Employee, Occ, Page, Rec } from "../../../tipos";
 
 interface LiveTeamSidebarProps {
@@ -193,14 +193,14 @@ export default function LiveTeamSidebar({
           className="btn-link"
           onClick={() => go("employees")}
         >
-          <span>Gerenciar funcionários</span>
-          <ArrowRight size={14} aria-hidden="true" />
+          <span>Quadro completo</span>
+          <ArrowRight size={13} aria-hidden="true" />
         </button>
       </div>
 
-      <div className="team-table-toolbar">
+      <div className="table-tabs-bar">
         <div
-          className="segmented-tabs"
+          className="underline-tabs"
           role="tablist"
           aria-label="Filtrar equipe por situação"
         >
@@ -210,19 +210,19 @@ export default function LiveTeamSidebar({
               type="button"
               role="tab"
               aria-selected={statusFilter === tab.key}
-              className={`segmented-tab ${
+              className={`underline-tab ${
                 statusFilter === tab.key ? "active" : ""
               }`}
               onClick={() => setStatusFilter(tab.key)}
             >
               <span>{tab.label}</span>
-              <span className="segmented-count">{tab.count}</span>
+              <span className="underline-tab-count">{tab.count}</span>
             </button>
           ))}
         </div>
 
-        <div className="search-input-wrap">
-          <Search size={15} className="search-input-icon" aria-hidden="true" />
+        <div className="search-input-wrap" style={{ margin: "6px 0" }}>
+          <Search size={14} className="search-input-icon" aria-hidden="true" />
           <input
             type="search"
             placeholder="Buscar colaborador ou matrícula..."
@@ -246,11 +246,11 @@ export default function LiveTeamSidebar({
             </tr>
           </thead>
           <tbody>
-            {visibleRows.map((row, idx) => (
+            {visibleRows.map((row) => (
               <tr key={row.emp.id}>
                 <td>
                   <div className="emp-cell">
-                    <span className={`emp-avatar alt-${idx % 4}`}>
+                    <span className="emp-avatar">
                       {getInitials(row.emp.name)}
                     </span>
                     <div className="emp-cell-copy">
@@ -261,15 +261,15 @@ export default function LiveTeamSidebar({
                     </div>
                   </div>
                 </td>
-                <td>{row.emp.dept}</td>
+                <td className="muted-cell">{row.emp.dept}</td>
                 <td>
-                  <span className="tabular" style={{ fontWeight: 600 }}>
+                  <span className="tabular" style={{ fontWeight: 500 }}>
                     {row.lastTime}
                   </span>
                 </td>
                 <td>
-                  <div className="cell-title">{row.modalityLabel}</div>
-                  <div className="cell-sub">{row.emp.mode}</div>
+                  <span className="muted-cell">{row.modalityLabel}</span>
+                  <span className="cell-sub"> · {row.emp.mode}</span>
                 </td>
                 <td>
                   <span
@@ -288,15 +288,16 @@ export default function LiveTeamSidebar({
                       className="btn sm primary-outline"
                       onClick={() => go("occurrences", { open: "1" })}
                     >
-                      Verificar
+                      <span>Verificar</span>
                     </button>
                   ) : (
                     <button
                       type="button"
-                      className="btn sm"
+                      className="btn row-action"
                       onClick={() => go("employees")}
                     >
-                      Consultar
+                      <span>Consultar</span>
+                      <ChevronRight size={13} aria-hidden="true" />
                     </button>
                   )}
                 </td>

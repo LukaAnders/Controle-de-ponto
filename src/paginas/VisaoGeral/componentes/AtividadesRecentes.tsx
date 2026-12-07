@@ -48,7 +48,7 @@ export default function AtividadesRecentes({
           onClick={() => go("punch")}
         >
           <span>Histórico completo</span>
-          <ArrowRight size={14} aria-hidden="true" />
+          <ArrowRight size={13} aria-hidden="true" />
         </button>
       </div>
 
@@ -67,8 +67,8 @@ export default function AtividadesRecentes({
                   className="activity-row"
                   onClick={() => go(item.targetPage, item.targetQuery)}
                 >
-                  <span className={`activity-icon tone-${item.tone}`}>
-                    <Icon size={15} strokeWidth={1.85} aria-hidden="true" />
+                  <span className="activity-icon">
+                    <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
                   </span>
 
                   <div className="activity-main">
@@ -88,7 +88,7 @@ export default function AtividadesRecentes({
                       {item.status}
                     </span>
                     <ChevronRight
-                      size={14}
+                      size={13}
                       className="activity-arrow"
                       aria-hidden="true"
                     />
