@@ -85,9 +85,9 @@ function ClockTimeInput({ id, label, value, onChange }: ClockTimeInputProps) {
           type="button"
           className="occ-clock-trigger"
           data-open
-          aria-label={`Abrir relógio para ${label}`}
+          aria-label={`Abrir seletor de horário para ${label}`}
         >
-          <Clock size={15} strokeWidth={2} aria-hidden="true" />
+          <Clock size={15} strokeWidth={1.9} aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -144,7 +144,7 @@ export default function NewOccurrenceModal({
 
   const handleNextStep = () => {
     if (!newDate) {
-      setFormErr("Informe a data.");
+      setFormErr("Informe a data da ocorrência.");
       return;
     }
     setFormErr("");
@@ -153,7 +153,7 @@ export default function NewOccurrenceModal({
 
   const handleCreate = () => {
     if (!newSummary.trim() || !newJustification.trim()) {
-      setFormErr("Preencha o motivo e a justificativa.");
+      setFormErr("Preencha o motivo resumido e a justificativa detalhada.");
       return;
     }
 
@@ -168,7 +168,9 @@ export default function NewOccurrenceModal({
       notes: "Solicitação aberta pelo painel demonstrativo.",
       priority: newType === "homeoffice" ? "Alta" : "Média",
       aiAnalysis: {
-        problemSummary: `Nova solicitação de ${typeLabel[newType].toLowerCase()}: "${newSummary.trim()}".`,
+        problemSummary: `Nova solicitação de ${typeLabel[
+          newType
+        ].toLowerCase()}: "${newSummary.trim()}".`,
         toVerify:
           "Conferir registros de ponto da data informada e documentos comprobatórios anexos.",
         nextSteps:
@@ -190,17 +192,23 @@ export default function NewOccurrenceModal({
         className="modal occ-new-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Nova justificativa"
+        aria-label="Nova ocorrência"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="modal-header occ-modal-header">
-          <div className="occ-modal-title-row">
-            <h2>Nova justificativa</h2>
-            <span className="occ-step-pill">{step}/2</span>
+        <div className="modal-header">
+          <div>
+            <div className="row" style={{ gap: 8 }}>
+              <h2>Registrar nova ocorrência</h2>
+              <span className="badge info">Etapa {step} de 2</span>
+            </div>
+            <p className="sub">
+              Envie justificativa de jornada, ajuste de ponto ou solicitação de
+              home office.
+            </p>
           </div>
           <button
             type="button"
-            className="btn occ-close-btn"
+            className="btn sm icon-only"
             aria-label="Fechar"
             onClick={handleClose}
           >
@@ -218,8 +226,8 @@ export default function NewOccurrenceModal({
           <>
             <div className="occ-modal-form">
               <div className="occ-modal-row-2">
-                <label className="occ-modal-field">
-                  <span>Tipo</span>
+                <label>
+                  Categoria
                   <select
                     value={newType}
                     onChange={(e) => setNewType(e.target.value as OccType)}
@@ -228,16 +236,16 @@ export default function NewOccurrenceModal({
                       Justificativa de jornada
                     </option>
                     <option value="incompleto">
-                      Registro incompleto
+                      Registro de ponto incompleto
                     </option>
                     <option value="homeoffice">
-                      Home office
+                      Autorização de home office
                     </option>
                   </select>
                 </label>
 
-                <label className="occ-modal-field">
-                  <span>Data</span>
+                <label>
+                  Data de referência
                   <input
                     type="date"
                     value={newDate}
@@ -251,15 +259,15 @@ export default function NewOccurrenceModal({
 
               <div className="occ-time-section">
                 <div className="occ-time-section-head">
-                  <span className="occ-field-label">Horário</span>
+                  <span className="occ-field-label">Período ou horário</span>
                   <div
-                    className="occ-time-mode-tabs"
+                    className="segmented-tabs"
                     role="group"
                     aria-label="Formato de horário"
                   >
                     <button
                       type="button"
-                      className={`occ-time-mode-btn ${
+                      className={`segmented-tab ${
                         timeMode === "intervalo" ? "active" : ""
                       }`}
                       onClick={() => setTimeMode("intervalo")}
@@ -268,12 +276,12 @@ export default function NewOccurrenceModal({
                     </button>
                     <button
                       type="button"
-                      className={`occ-time-mode-btn ${
+                      className={`segmented-tab ${
                         timeMode === "unico" ? "active" : ""
                       }`}
                       onClick={() => setTimeMode("unico")}
                     >
-                      Único
+                      Horário único
                     </button>
                   </div>
                 </div>
@@ -309,13 +317,13 @@ export default function NewOccurrenceModal({
               </div>
             </div>
 
-            <div className="occ-modal-footer occ-modal-footer-end">
+            <div className="modal-footer">
               <button type="button" className="btn" onClick={handleClose}>
                 Cancelar
               </button>
               <button
                 type="button"
-                className="btn primary occ-submit-btn"
+                className="btn primary"
                 onClick={handleNextStep}
               >
                 <span>Continuar</span>
@@ -326,18 +334,18 @@ export default function NewOccurrenceModal({
         ) : (
           <>
             <div className="occ-modal-form">
-              <div className="occ-step-chip-bar">
+              <div className="occ-step-summary-bar">
                 <span>
-                  {typeLabel[newType]} · {formatDateBR(newDate)} ·{" "}
-                  {formattedRelatedTime}
+                  <strong>{typeLabel[newType]}</strong> · {formatDateBR(newDate)}{" "}
+                  · {formattedRelatedTime}
                 </span>
               </div>
 
-              <label className="occ-modal-field">
-                <span>Motivo *</span>
+              <label>
+                Título / motivo resumido *
                 <input
                   autoFocus
-                  placeholder="Ex.: Esquecimento de batida no almoço"
+                  placeholder="Ex.: Esquecimento de batida no retorno do almoço"
                   value={newSummary}
                   onChange={(e) => {
                     setNewSummary(e.target.value);
@@ -346,12 +354,11 @@ export default function NewOccurrenceModal({
                 />
               </label>
 
-              <label className="occ-modal-field">
-                <span>Justificativa *</span>
+              <label>
+                Justificativa detalhada *
                 <textarea
                   rows={3}
-                  className="occ-modal-textarea"
-                  placeholder="Descreva brevemente o ocorrido..."
+                  placeholder="Descreva de forma objetiva o motivo da solicitação..."
                   value={newJustification}
                   onChange={(e) => {
                     setNewJustification(e.target.value);
@@ -361,10 +368,10 @@ export default function NewOccurrenceModal({
               </label>
             </div>
 
-            <div className="occ-modal-footer">
+            <div className="modal-footer" style={{ justifyContent: "space-between" }}>
               <button
                 type="button"
-                className="btn occ-submit-btn"
+                className="btn"
                 onClick={() => {
                   setFormErr("");
                   setStep(1);
@@ -374,17 +381,17 @@ export default function NewOccurrenceModal({
                 <span>Voltar</span>
               </button>
 
-              <div className="row" style={{ gap: 8 }}>
+              <div className="row">
                 <button type="button" className="btn" onClick={handleClose}>
                   Cancelar
                 </button>
                 <button
                   type="button"
-                  className="btn primary occ-submit-btn"
+                  className="btn primary"
                   onClick={handleCreate}
                 >
                   <Send size={14} aria-hidden="true" />
-                  <span>Enviar</span>
+                  <span>Enviar ocorrência</span>
                 </button>
               </div>
             </div>

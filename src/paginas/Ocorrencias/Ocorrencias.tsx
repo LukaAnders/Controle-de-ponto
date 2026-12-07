@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react";
-import { Plus, FileText, Clock, AlertOctagon, CheckCircle2 } from "lucide-react";
+import {
+  Plus,
+  ClipboardList,
+  Clock,
+  SearchCheck,
+  CheckCircle2,
+} from "lucide-react";
 import { useApp, SELF } from "../../contexto/ContextoApp";
 import { isTerminalStatus } from "./regrasOcorrencia";
+import PageHeader from "../../componentes/CabecalhoPagina/CabecalhoPagina";
 import OccurrenceFilters from "./componentes/FiltrosOcorrencia";
 import OccurrenceTable from "./componentes/TabelaOcorrencias";
 import OccurrenceDetailPanel from "./componentes/PainelDetalheOcorrencia";
@@ -21,18 +28,25 @@ export default function Occurrences() {
   useEffect(() => {
     if (query.type !== undefined) setTy(query.type);
     if (query.open) setSt("abertas");
-    if (query.sel) setSel(query.sel);
+    if (query.sel) {
+      setSel(query.sel);
+      if (!query.open) setSt("");
+    }
   }, [query]);
 
   const getEmp = (id: string) => employees.find((e) => e.id === id);
 
-  const openCount = occs.filter(
-    (o) => o.status === "Pendente" || o.status === "Em análise",
+  const pendingCount = occs.filter((o) => o.status === "Pendente").length;
+  const inAnalysisCount = occs.filter(
+    (o) =>
+      o.status === "Em análise" || o.status === "Encaminhada para revisão",
   ).length;
+  const resolvedCount = occs.filter((o) => isTerminalStatus(o.status)).length;
   const highOpenCount = occs.filter(
     (o) => !isTerminalStatus(o.status) && o.priority === "Alta",
   ).length;
-  const closedCount = occs.filter((o) => isTerminalStatus(o.status)).length;
+  const approvedCount = occs.filter((o) => o.status === "Aprovada").length;
+  const rejectedCount = occs.filter((o) => o.status === "Rejeitada").length;
 
   const list = occs.filter((o) => {
     const emp = getEmp(o.empId);
@@ -40,7 +54,12 @@ export default function Occurrences() {
       !st ||
       (st === "abertas"
         ? o.status === "Pendente" || o.status === "Em análise"
-        : o.status === st);
+        : st === "analise"
+          ? o.status === "Em análise" ||
+            o.status === "Encaminhada para revisão"
+          : st === "resolvidas"
+            ? isTerminalStatus(o.status)
+            : o.status === st);
     const matchType = !ty || o.type === ty;
     const matchDept = !deptFilter || emp?.dept === deptFilter;
     const matchPrio = !prioFilter || o.priority === prioFilter;
@@ -69,104 +88,141 @@ export default function Occurrences() {
   const selectedEmp = selectedOcc ? getEmp(selectedOcc.empId) : undefined;
 
   return (
-    <div className="page-stack">
-      <div className="page-header">
-        <div>
-          <h1>Ocorrências e justificativas</h1>
-          <p className="sub">
-            {role === "funcionario"
-              ? "Acompanhe suas solicitações de jornada e envie justificativas para o RH."
-              : "Analise inconsistências de ponto, justificativas de ausência e pedidos de home office."}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="btn primary occ-new-btn"
-          onClick={() => setShowNewModal(true)}
-        >
-          <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
-          <span>Nova justificativa</span>
-        </button>
-      </div>
+    <div className="page-stack occurrences-page">
+      {/* 1. Título e botão de nova ocorrência */}
+      <PageHeader
+        title="Ocorrências"
+        description={
+          role === "funcionario"
+            ? "Acompanhe suas solicitações de ajuste, justificativas e autorizações de home office."
+            : "Central administrativa de análise, validação e deliberação de ocorrências de jornada."
+        }
+        actions={
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => setShowNewModal(true)}
+          >
+            <Plus size={15} strokeWidth={2.1} aria-hidden="true" />
+            <span>Nova ocorrência</span>
+          </button>
+        }
+      />
 
-      {/* Resumo operacional rápido (clicável para filtrar) */}
-      <div
-        className="occ-kpi-strip"
-        role="region"
-        aria-label="Resumo da fila de ocorrências"
+      {/* 2. Indicadores de situação (diferenciando Total, Pendentes, Em análise e Resolvidas) */}
+      <section
+        className="kpi-grid"
+        aria-label="Indicadores de situação das ocorrências"
       >
         <button
           type="button"
-          className={`occ-kpi-card ${!hasActiveFilters ? "active" : ""}`}
+          className={`kpi-card ${!hasActiveFilters ? "active" : ""}`}
           onClick={clearFilters}
         >
-          <span className="occ-kpi-icon">
-            <FileText size={16} aria-hidden="true" />
-          </span>
-          <div className="occ-kpi-copy">
-            <strong>{occs.length}</strong>
-            <span>Total registradas</span>
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Total registradas</span>
+            <span className="kpi-icon-box">
+              <ClipboardList size={15} strokeWidth={1.9} aria-hidden="true" />
+            </span>
           </div>
-        </button>
-
-        <button
-          type="button"
-          className={`occ-kpi-card tone-warn ${
-            st === "abertas" && !prioFilter ? "active" : ""
-          }`}
-          onClick={() => {
-            setSt("abertas");
-            setPrioFilter("");
-          }}
-        >
-          <span className="occ-kpi-icon">
-            <Clock size={16} aria-hidden="true" />
-          </span>
-          <div className="occ-kpi-copy">
-            <strong>{openCount}</strong>
-            <span>Aguardando análise</span>
+          <div className="kpi-card-main">
+            <strong className="kpi-card-value">{occs.length}</strong>
           </div>
-        </button>
-
-        <button
-          type="button"
-          className={`occ-kpi-card tone-bad ${
-            st === "abertas" && prioFilter === "Alta" ? "active" : ""
-          }`}
-          onClick={() => {
-            setSt("abertas");
-            setPrioFilter("Alta");
-          }}
-        >
-          <span className="occ-kpi-icon">
-            <AlertOctagon size={16} aria-hidden="true" />
-          </span>
-          <div className="occ-kpi-copy">
-            <strong>{highOpenCount}</strong>
+          <div className="kpi-card-foot">
             <span>Prioridade alta em aberto</span>
+            <strong style={{ color: highOpenCount > 0 ? "var(--bad-tx)" : undefined }}>
+              {highOpenCount}
+            </strong>
           </div>
         </button>
 
         <button
           type="button"
-          className={`occ-kpi-card tone-ok ${
-            st === "Aprovada" ? "active" : ""
-          }`}
+          className={`kpi-card ${st === "Pendente" ? "active" : ""}`}
           onClick={() => {
-            setSt("Aprovada");
+            setSt(st === "Pendente" ? "" : "Pendente");
             setPrioFilter("");
           }}
         >
-          <span className="occ-kpi-icon">
-            <CheckCircle2 size={16} aria-hidden="true" />
-          </span>
-          <div className="occ-kpi-copy">
-            <strong>{closedCount}</strong>
-            <span>Concluídas</span>
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Pendentes</span>
+            <span className="kpi-icon-box warn">
+              <Clock size={15} strokeWidth={1.9} aria-hidden="true" />
+            </span>
+          </div>
+          <div className="kpi-card-main">
+            <strong
+              className={`kpi-card-value ${
+                pendingCount > 0 ? "tone-warn" : ""
+              }`}
+            >
+              {pendingCount}
+            </strong>
+          </div>
+          <div className="kpi-card-foot">
+            <span>Aguardando triagem inicial</span>
+            <strong>Fila imediata</strong>
           </div>
         </button>
-      </div>
 
+        <button
+          type="button"
+          className={`kpi-card ${st === "analise" ? "active" : ""}`}
+          onClick={() => {
+            setSt(st === "analise" ? "" : "analise");
+            setPrioFilter("");
+          }}
+        >
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Em análise</span>
+            <span className="kpi-icon-box blue">
+              <SearchCheck size={15} strokeWidth={1.9} aria-hidden="true" />
+            </span>
+          </div>
+          <div className="kpi-card-main">
+            <strong
+              className={`kpi-card-value ${
+                inAnalysisCount > 0 ? "tone-blue" : ""
+              }`}
+            >
+              {inAnalysisCount}
+            </strong>
+          </div>
+          <div className="kpi-card-foot">
+            <span>Em verificação ou revisão</span>
+            <strong>RH / Liderança</strong>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className={`kpi-card ${st === "resolvidas" ? "active" : ""}`}
+          onClick={() => {
+            setSt(st === "resolvidas" ? "" : "resolvidas");
+            setPrioFilter("");
+          }}
+        >
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Resolvidas</span>
+            <span className="kpi-icon-box ok">
+              <CheckCircle2 size={15} strokeWidth={1.9} aria-hidden="true" />
+            </span>
+          </div>
+          <div className="kpi-card-main">
+            <strong className="kpi-card-value tone-ok">{resolvedCount}</strong>
+          </div>
+          <div className="kpi-card-foot">
+            <span>
+              Aprovadas <strong>{approvedCount}</strong>
+            </span>
+            <span>
+              Rejeitadas <strong>{rejectedCount}</strong>
+            </span>
+          </div>
+        </button>
+      </section>
+
+      {/* 3. Filtros organizados */}
       <OccurrenceFilters
         allOccs={occs}
         filteredCount={list.length}
@@ -184,6 +240,7 @@ export default function Occurrences() {
         onClear={clearFilters}
       />
 
+      {/* 4. Tabela de ocorrências + 5. Painel de detalhes */}
       <div className="split">
         <OccurrenceTable
           list={list}

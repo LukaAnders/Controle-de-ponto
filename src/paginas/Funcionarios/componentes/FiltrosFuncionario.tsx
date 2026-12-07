@@ -1,3 +1,4 @@
+import { Search, RotateCcw } from "lucide-react";
 import { depts } from "../../../dados/dadosSimulados";
 import { Role } from "../../../tipos";
 
@@ -29,48 +30,26 @@ export default function EmployeeFilters({
   const hasFilters = Boolean(q || d || m || s);
 
   return (
-    <div className="emp-toolbar">
-      <div
-        className="emp-mode-tabs"
-        role="tablist"
-        aria-label="Filtrar por modalidade de trabalho"
-      >
-        {[
-          { val: "", label: "Todos" },
-          { val: "Presencial", label: "Presencial" },
-          { val: "Híbrido", label: "Híbrido" },
-          { val: "Remoto", label: "Remoto" },
-        ].map((tab) => (
-          <button
-            key={tab.val}
-            type="button"
-            role="tab"
-            aria-selected={m === tab.val}
-            className={`emp-tab-btn ${m === tab.val ? "active" : ""}`}
-            onClick={() => setM(tab.val)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="emp-inline-filters">
+    <div className="toolbar-surface emp-filter-toolbar">
+      <div className="search-input-wrap emp-search-primary">
+        <Search size={15} className="search-input-icon" aria-hidden="true" />
         <input
-          className="emp-search-input"
-          aria-label="Pesquisar por nome, matrícula ou cargo"
-          placeholder="Buscar nome, matrícula ou cargo..."
+          type="search"
+          aria-label="Pesquisar por nome, matrícula, cargo ou departamento"
+          placeholder="Pesquisar por nome, matrícula ou cargo..."
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
+      </div>
 
+      <div className="filter-controls">
         {role === "rh" && (
           <select
-            className="emp-select"
-            aria-label="Filtrar por setor"
+            aria-label="Filtrar por departamento"
             value={d}
             onChange={(e) => setD(e.target.value)}
           >
-            <option value="">Todos os setores</option>
+            <option value="">Todos os departamentos</option>
             {depts.map((x) => (
               <option key={x} value={x}>
                 {x}
@@ -80,19 +59,30 @@ export default function EmployeeFilters({
         )}
 
         <select
-          className="emp-select"
+          aria-label="Filtrar por modalidade de trabalho"
+          value={m}
+          onChange={(e) => setM(e.target.value)}
+        >
+          <option value="">Todas as modalidades</option>
+          <option value="Presencial">Presencial</option>
+          <option value="Híbrido">Híbrido</option>
+          <option value="Remoto">Remoto</option>
+        </select>
+
+        <select
           aria-label="Filtrar por situação cadastral"
           value={s}
           onChange={(e) => setS(e.target.value)}
         >
-          <option value="">Situação: Todos</option>
-          <option value="a">Apenas Ativos</option>
-          <option value="i">Apenas Inativos</option>
+          <option value="">Todas as situações</option>
+          <option value="a">Ativos</option>
+          <option value="i">Inativos</option>
         </select>
 
         {hasFilters && (
-          <button type="button" className="btn" onClick={onClear}>
-            Limpar
+          <button type="button" className="btn sm" onClick={onClear}>
+            <RotateCcw size={13} aria-hidden="true" />
+            <span>Limpar</span>
           </button>
         )}
       </div>

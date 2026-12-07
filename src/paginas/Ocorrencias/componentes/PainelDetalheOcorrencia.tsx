@@ -42,7 +42,7 @@ const actionsList: {
     icon: MessageSquareMore,
   },
   {
-    label: "Revisão",
+    label: "Encaminhar revisão",
     nextStatus: "Encaminhada para revisão",
     variant: "",
     icon: Forward,
@@ -76,6 +76,7 @@ export default function OccurrenceDetailPanel({
   }, [occurrence.id]);
 
   const responsibility = effectiveResponsibility(occurrence);
+  const isClosed = isTerminalStatus(occurrence.status);
 
   return (
     <aside
@@ -85,73 +86,74 @@ export default function OccurrenceDetailPanel({
       <div className="panel-header">
         <div className="occ-detail-header-copy">
           <div className="occ-detail-badges">
-            <span className="modality-tag">
-              {typeLabel[occurrence.type].toUpperCase()}
+            <span className="modality-tag">{typeLabel[occurrence.type]}</span>
+            <span className={`badge ${statusBadgeClass(occurrence.status)}`}>
+              <span className="status-dot" aria-hidden="true" />
+              {occurrence.status}
             </span>
-            <span className={`badge ${priorityBadgeClass(occurrence.priority)}`}>
+            <span
+              className={`badge ${priorityBadgeClass(occurrence.priority)}`}
+            >
               Prioridade {occurrence.priority}
             </span>
           </div>
-          <h2>{occurrence.summary}</h2>
+          <h2 style={{ fontSize: 16.5, marginTop: 4 }}>{occurrence.summary}</h2>
         </div>
-        <div className="row" style={{ gap: 6, flexShrink: 0 }}>
-          <span className={`badge ${statusBadgeClass(occurrence.status)}`}>
-            {occurrence.status}
-          </span>
-          <button
-            type="button"
-            className="btn occ-close-btn"
-            aria-label="Fechar painel de detalhes"
-            onClick={onClose}
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
-        </div>
+
+        <button
+          type="button"
+          className="btn sm icon-only"
+          aria-label="Fechar painel de detalhes"
+          onClick={onClose}
+        >
+          <X size={15} aria-hidden="true" />
+        </button>
       </div>
 
-      {/* Metadados organizados em grade */}
-      <div className="occ-summary-meta">
+      {/* 1. Dados essenciais para decisão */}
+      <div className="detail-grid">
         <div>
-          <small>Colaborador</small>
+          <small>Funcionário</small>
           <strong>
             {employee?.name ?? "—"}
-            {employee ? ` (${employee.dept} · Mat. ${employee.reg})` : ""}
+            {employee ? ` · Mat. ${employee.reg}` : ""}
           </strong>
         </div>
         <div>
-          <small>Data e horário</small>
-          <strong>
+          <small>Departamento</small>
+          <strong>{employee?.dept ?? "—"}</strong>
+        </div>
+        <div>
+          <small>Data e referência</small>
+          <strong className="tabular">
             {formatDateBR(occurrence.date)} · {occurrence.relatedTime}
           </strong>
         </div>
         <div>
-          <small>Solicitado em</small>
-          <strong>{occurrence.requestedAt}</strong>
-        </div>
-        <div>
-          <small>Responsável atual</small>
+          <small>Etapa atual</small>
           <strong>
             {responsibility
-              ? stageLabel[responsibility.current]
-              : "Concluída"}
+              ? `Com ${stageLabel[responsibility.current]}`
+              : "Deliberação concluída"}
           </strong>
         </div>
       </div>
 
-      {/* Justificativa */}
+      {/* 2. Justificativa e Marcações do Dia */}
       <div className="detail-block">
-        <h3>Justificativa enviada</h3>
-        <p className="quote-box">“{occurrence.justification}”</p>
+        <h3>Justificativa apresentada</h3>
+        <blockquote className="quote-box">
+          “{occurrence.justification}”
+        </blockquote>
         {occurrence.notes && (
           <p className="occ-notes-inline">
-            <strong>Observação:</strong> {occurrence.notes}
+            <strong>Contexto cadastral:</strong> {occurrence.notes}
           </p>
         )}
       </div>
 
-      {/* Marcações envolvidas */}
       <div className="detail-block">
-        <h3>Marcações do dia</h3>
+        <h3>Marcações registradas na data</h3>
         <div className="record-chips">
           {occurrence.involvedRecords.map((rec, idx) => (
             <span key={idx} className="record-chip">
@@ -162,45 +164,33 @@ export default function OccurrenceDetailPanel({
         </div>
       </div>
 
-      {/* Bloco de apoio informativo (IA) */}
-      <div className="note">
-        <div className="ai-suggestion-header">
-          <span className="ai-title-with-icon">
-            <Info size={15} aria-hidden="true" />
-            <strong>Síntese operacional</strong>
-          </span>
-          <span className="badge info">Apoio informativo</span>
-        </div>
-        <p className="ai-compact-text">{occurrence.aiAnalysis.problemSummary}</p>
-        <div className="ai-sub-points">
-          <span>
-            <b>Verificar:</b> {occurrence.aiAnalysis.toVerify}
-          </span>
-          <span>
-            <b>Próximo passo:</b> {occurrence.aiAnalysis.nextSteps}
-          </span>
-        </div>
-      </div>
-
-      {/* Deliberação para RH / Gestor */}
+      {/* 3. Deliberação Administrativa em Destaque (RH / Gestor) */}
       {role !== "funcionario" && (
-        <div className="detail-block">
-          <h3>Deliberação do RH / Liderança</h3>
-          {isTerminalStatus(occurrence.status) ? (
-            <p className="sub" style={{ margin: 0 }}>
-              Esta ocorrência foi finalizada e não aceita novas decisões.
-            </p>
+        <div className="occ-decision-zone">
+          <div className="occ-decision-head">
+            <h3>Deliberação administrativa</h3>
+            <span className="occ-requested-at">
+              Aberta em {occurrence.requestedAt}
+            </span>
+          </div>
+
+          {isClosed ? (
+            <div className="feedback-banner info">
+              Esta ocorrência encontra-se finalizada com status{" "}
+              <strong>{occurrence.status}</strong>.
+            </div>
           ) : pendAction ? (
             <div
               className="confirm-box"
               role="region"
-              aria-label="Confirmação de ação"
+              aria-label="Confirmação de deliberação"
             >
-              <strong>Confirmar “{pendAction.label}”?</strong>
-              <label style={{ margin: "8px 0" }}>
-                Observação (opcional)
+              <strong>Confirmar ação: {pendAction.label}</strong>
+              <label style={{ margin: "8px 0 10px" }}>
+                Parecer / observação no histórico (opcional)
                 <input
-                  placeholder="Ex.: Comprovante conferido"
+                  autoFocus
+                  placeholder="Ex.: Comprovante validado pela liderança"
                   value={actionNote}
                   onChange={(e) => setActionNote(e.target.value)}
                 />
@@ -208,7 +198,7 @@ export default function OccurrenceDetailPanel({
               <div className="row">
                 <button
                   type="button"
-                  className="btn primary"
+                  className="btn sm primary"
                   onClick={() => {
                     actOcc(
                       occurrence.id,
@@ -220,11 +210,11 @@ export default function OccurrenceDetailPanel({
                     setActionNote("");
                   }}
                 >
-                  Confirmar
+                  Confirmar decisão
                 </button>
                 <button
                   type="button"
-                  className="btn"
+                  className="btn sm"
                   onClick={() => {
                     setPendAction(null);
                     setActionNote("");
@@ -235,17 +225,17 @@ export default function OccurrenceDetailPanel({
               </div>
             </div>
           ) : (
-            <div className="action-buttons-row">
+            <div className="occ-actions-grid">
               {actionsList.map((act) => {
                 const Icon = act.icon;
                 return (
                   <button
                     key={act.label}
                     type="button"
-                    className={`btn occ-decision-btn ${act.variant}`}
+                    className={`btn ${act.variant}`}
                     onClick={() => setPendAction(act)}
                   >
-                    <Icon size={14} aria-hidden="true" />
+                    <Icon size={14} strokeWidth={2} aria-hidden="true" />
                     <span>{act.label}</span>
                   </button>
                 );
@@ -255,17 +245,40 @@ export default function OccurrenceDetailPanel({
         </div>
       )}
 
-      {/* Histórico */}
+      {/* 4. Síntese de apoio à análise */}
+      <div className="ai-support-box">
+        <div className="ai-support-header">
+          <span className="ai-title-with-icon">
+            <Info size={14} aria-hidden="true" />
+            <strong>Síntese para conferência</strong>
+          </span>
+          <span className="badge info">Apoio informativo</span>
+        </div>
+        <p className="ai-compact-text">{occurrence.aiAnalysis.problemSummary}</p>
+        <div className="ai-sub-points">
+          <span>
+            <b>Verificar:</b> {occurrence.aiAnalysis.toVerify}
+          </span>
+          <span>
+            <b>Recomendação:</b> {occurrence.aiAnalysis.nextSteps}
+          </span>
+        </div>
+      </div>
+
+      {/* 5. Histórico de Auditoria */}
       <div className="detail-block">
-        <h3>Histórico ({occurrence.history.length})</h3>
+        <h3>Histórico de tramitação ({occurrence.history.length})</h3>
         <ul className="audit-timeline">
           {occurrence.history.map((h, i) => (
             <li key={i}>
               <div>
-                <strong>{h.action}</strong> · <span>{h.by}</span>
-                {h.note && <div className="cell-sub">“{h.note}”</div>}
+                <strong>{h.action}</strong>
+                <div className="cell-sub">
+                  Por {h.by}
+                  {h.note ? ` — “${h.note}”` : ""}
+                </div>
               </div>
-              <span className="audit-time">{h.at}</span>
+              <span className="audit-time tabular">{h.at}</span>
             </li>
           ))}
         </ul>

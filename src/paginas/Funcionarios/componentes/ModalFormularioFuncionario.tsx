@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { depts } from "../../../dados/dadosSimulados";
 import { Employee, Mode } from "../../../tipos";
 
@@ -28,13 +29,23 @@ export default function EmployeeFormModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
-          <h2>
-            {isEditing
-              ? `Editar funcionário: ${ed.name}`
-              : "Cadastrar novo funcionário"}
-          </h2>
-          <button type="button" className="btn" onClick={onClose}>
-            Fechar
+          <div>
+            <h2>
+              {isEditing
+                ? `Editar funcionário: ${ed.name}`
+                : "Cadastrar novo funcionário"}
+            </h2>
+            <p className="sub">
+              Preencha os dados cadastrais, jornada e permissões de acesso.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn sm icon-only"
+            aria-label="Fechar"
+            onClick={onClose}
+          >
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -55,7 +66,7 @@ export default function EmployeeFormModal({
           </label>
 
           <label>
-            Matrícula fictícia *
+            Matrícula *
             <input
               placeholder="Ex.: 1009"
               value={ed.reg}
@@ -73,7 +84,7 @@ export default function EmployeeFormModal({
           </label>
 
           <label>
-            Setor
+            Departamento
             <select
               value={ed.dept}
               onChange={(e) => onChange({ dept: e.target.value })}
@@ -101,7 +112,7 @@ export default function EmployeeFormModal({
           </label>
 
           <label>
-            Escala de trabalho
+            Escala contratual
             <input
               value={ed.schedule}
               onChange={(e) => onChange({ schedule: e.target.value })}
@@ -109,12 +120,11 @@ export default function EmployeeFormModal({
           </label>
         </div>
 
-        <div className="info-box" style={{ marginTop: 4 }}>
-          <strong>Permissão de Ponto Digital em Home Office</strong>
-          <p style={{ marginBottom: 8 }}>
-            Esta configuração impacta diretamente a simulação na Central de
-            Ponto. Sem permissão válida, tentativas de registro em modo “Home
-            Office” são bloqueadas.
+        <div className="info-box">
+          <strong>Autorização de Ponto Digital em Home Office</strong>
+          <p style={{ marginBottom: 10 }}>
+            Impacta diretamente o registro externo na Central de Ponto. Sem
+            autorização vigente, marcações em modo Home Office ficam bloqueadas.
           </p>
 
           <label className="checkbox-label">
@@ -134,9 +144,9 @@ export default function EmployeeFormModal({
           </label>
 
           {ed.remote.allowed && (
-            <div className="form-grid" style={{ marginTop: 10 }}>
+            <div className="form-grid" style={{ marginTop: 12 }}>
               <label>
-                Período de validade da autorização *
+                Validade da autorização *
                 <input
                   type="date"
                   value={ed.remote.until}
@@ -163,19 +173,15 @@ export default function EmployeeFormModal({
           )}
         </div>
 
-        <div
-          className="row"
-          style={{ justifyContent: "flex-end", marginTop: 8 }}
-        >
+        <div className="modal-footer">
           <button type="button" className="btn" onClick={onClose}>
             Cancelar
           </button>
           <button type="button" className="btn primary" onClick={onSave}>
-            Salvar alterações
+            {isEditing ? "Salvar alterações" : "Concluir cadastro"}
           </button>
         </div>
       </div>
     </div>
   );
 }
-

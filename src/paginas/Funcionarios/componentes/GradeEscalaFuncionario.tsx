@@ -25,34 +25,41 @@ export default function EmployeeScheduleGrid({
       .split(" ")
       .slice(0, 2)
       .map((p) => p[0])
-      .join("");
+      .join("")
+      .toUpperCase();
 
   return (
-    <section className="schedule-card" aria-label="Escala semanal da equipe">
-      <div className="schedule-card-header">
-        <div>
-          <span className="eyebrow">ESCALA SEMANAL</span>
-          <h2>26 a 30 de outubro</h2>
-          <p>Distribuição presencial e remota da equipe.</p>
+    <section className="surface-panel" aria-label="Escala semanal da equipe">
+      <div className="surface-panel-header">
+        <div className="surface-panel-title-group">
+          <h2>Escala semanal · 26 a 30 de outubro</h2>
+          <span className="surface-panel-subtitle">
+            Distribuição presencial e remota prevista por colaborador
+          </span>
         </div>
+
         <div className="schedule-legend" aria-label="Legenda da escala">
-          <span><i className="legend-dot presencial" />Presencial</span>
-          <span><i className="legend-dot remoto" />Home office</span>
-          <span><i className="legend-dot alerta" />Revisar</span>
+          <span>
+            <i className="schedule-dot presencial" />
+            Presencial
+          </span>
+          <span>
+            <i className="schedule-dot remoto" />
+            Home office
+          </span>
+          <span>
+            <i className="schedule-dot alerta" />
+            Sem permissão
+          </span>
         </div>
       </div>
 
-      <div className="schedule-period">
-        <span>SEMANA ATUAL</span>
-        <strong>26 — 30 OUT 2026</strong>
-      </div>
-
-      <div className="scroll schedule-scroll">
+      <div className="scroll">
         <table className="schedule-grid-table">
           <thead>
             <tr>
-              <th className="schedule-employee-heading" style={{ minWidth: 230 }}>
-                Colaborador
+              <th className="schedule-employee-heading" style={{ minWidth: 220 }}>
+                Funcionário
               </th>
               {weekDays.map((w, dayIdx) => (
                 <th key={w.day} className={dayIdx === 0 ? "current-day" : ""}>
@@ -82,7 +89,7 @@ export default function EmployeeScheduleGrid({
                       <div className={`emp-avatar alt-${idx % 4}`}>
                         {getInitials(e.name)}
                       </div>
-                      <div>
+                      <div className="emp-cell-copy">
                         <strong>{e.name}</strong>
                         <div className="cell-sub">
                           {e.dept} · {e.mode}
@@ -94,7 +101,10 @@ export default function EmployeeScheduleGrid({
                   {weekDays.map((w, dayIdx) => {
                     if (!e.active) {
                       return (
-                        <td key={w.day} className={dayIdx === 0 ? "current-day" : ""}>
+                        <td
+                          key={w.day}
+                          className={dayIdx === 0 ? "current-day" : ""}
+                        >
                           <div className="shift-pill inativo">
                             Inativo
                             <small>Sem turno</small>
@@ -113,13 +123,16 @@ export default function EmployeeScheduleGrid({
                       : "presencial";
                     const modeLabel = isRemoteDay
                       ? isRemoteValid
-                        ? "Home Office"
+                        ? "Home office"
                         : "Sem permissão"
                       : "Presencial";
 
                     return (
-                      <td key={w.day} className={dayIdx === 0 ? "current-day" : ""}>
-                        <div className={`shift-pill ${pillClass}`}>
+                      <td
+                        key={w.day}
+                        className={dayIdx === 0 ? "current-day" : ""}
+                      >
+                        <div className={`shift-pill tabular ${pillClass}`}>
                           {times || "08:00 - 17:00"}
                           <small>{modeLabel}</small>
                         </div>

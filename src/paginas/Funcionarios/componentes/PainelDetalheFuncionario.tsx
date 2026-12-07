@@ -1,3 +1,4 @@
+import { X, Pencil, Power, ArrowRight } from "lucide-react";
 import { TODAY, formatDateBR, typeLabel } from "../../../dados/dadosSimulados";
 import { Employee, Occ, Page, Rec, Role } from "../../../tipos";
 
@@ -29,31 +30,41 @@ export default function EmployeeDetailPanel({
     >
       <div className="panel-header">
         <div>
-          <span className="modality-tag">FICHA DO COLABORADOR</span>
-          <h2>{employee.name}</h2>
+          <span className="modality-tag">Ficha do colaborador</span>
+          <h2 style={{ marginTop: 2, fontSize: 17 }}>{employee.name}</h2>
         </div>
-        <div className="row">
-          <span className={`badge ${employee.active ? "ok" : "bad"}`}>
+        <div className="row" style={{ gap: 6 }}>
+          <span className={`badge ${employee.active ? "ok" : ""}`}>
+            <span className="status-dot" aria-hidden="true" />
             {employee.active ? "Ativo" : "Inativo"}
           </span>
-          <button type="button" className="btn" onClick={onClose}>
-            ✕
+          <button
+            type="button"
+            className="btn sm icon-only"
+            aria-label="Fechar ficha"
+            onClick={onClose}
+          >
+            <X size={15} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <div className="emp-summary-meta">
+      <div className="detail-grid">
         <div>
-          <small>Matrícula e Setor</small>
-          <strong>
-            Mat. {employee.reg} · {employee.dept}
-          </strong>
+          <small>Matrícula</small>
+          <strong className="tabular">{employee.reg}</strong>
         </div>
         <div>
-          <small>Cargo e Regime</small>
-          <strong>
-            {employee.role} ({employee.mode})
-          </strong>
+          <small>Departamento</small>
+          <strong>{employee.dept}</strong>
+        </div>
+        <div>
+          <small>Cargo</small>
+          <strong>{employee.role}</strong>
+        </div>
+        <div>
+          <small>Modalidade</small>
+          <strong>{employee.mode}</strong>
         </div>
         <div style={{ gridColumn: "1 / -1" }}>
           <small>Escala contratual</small>
@@ -63,41 +74,46 @@ export default function EmployeeDetailPanel({
 
       <div className="info-box">
         <div className="section-header">
-          <strong>Ponto Digital em Home Office</strong>
+          <strong>Permissão de Home Office</strong>
           {employee.remote.allowed ? (
             employee.remote.until >= TODAY ? (
               <span className="badge ok">
-                Válido até {formatDateBR(employee.remote.until)}
+                Válida até {formatDateBR(employee.remote.until)}
               </span>
             ) : (
               <span className="badge bad">
-                Vencido em {formatDateBR(employee.remote.until)}
+                Vencida em {formatDateBR(employee.remote.until)}
               </span>
             )
           ) : (
             <span className="badge">Sem permissão</span>
           )}
         </div>
-        <p style={{ marginTop: 6 }}>
+        <p>
           {employee.remote.allowed
-            ? `Autorizado por: ${employee.remote.by}.`
-            : "Sem liberação ativa para registrar ponto digital fora da empresa."}
+            ? `Autorizado por ${employee.remote.by}.`
+            : "Sem autorização ativa para registro de ponto digital fora da empresa."}
         </p>
+
         {role === "rh" && (
-          <div className="row" style={{ marginTop: 10 }}>
+          <div className="row" style={{ marginTop: 12 }}>
             <button
               type="button"
-              className="btn primary-outline"
+              className="btn sm primary-outline"
               onClick={() => onEdit(employee)}
             >
-              Editar cadastro / permissão
+              <Pencil size={13} aria-hidden="true" />
+              <span>Editar cadastro</span>
             </button>
             <button
               type="button"
-              className="btn"
+              className="btn sm"
               onClick={() => onToggleActive(employee)}
             >
-              {employee.active ? "Desativar cadastro" : "Reativar cadastro"}
+              <Power size={13} aria-hidden="true" />
+              <span>
+                {employee.active ? "Desativar cadastro" : "Reativar cadastro"}
+              </span>
             </button>
           </div>
         )}
@@ -109,12 +125,13 @@ export default function EmployeeDetailPanel({
           <div className="emp-chip-list">
             {empRecs.slice(0, 4).map((r) => (
               <span key={r.id} className="emp-record-chip">
-                <b>{r.time.split(" ")[1]}</b> · {r.modality} ({r.kind})
+                <b className="tabular">{r.time.split(" ")[1]}</b> · {r.modality}{" "}
+                ({r.kind})
               </span>
             ))}
           </div>
         ) : (
-          <p className="sub">Nenhum registro recente simulado.</p>
+          <p className="sub">Nenhum registro recente no histórico.</p>
         )}
       </div>
 
@@ -124,7 +141,7 @@ export default function EmployeeDetailPanel({
           <ul className="compact-list">
             {empOccs.map((o) => (
               <li key={o.id}>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <strong>{o.summary}</strong>
                   <div className="cell-sub">
                     {formatDateBR(o.date)} · {typeLabel[o.type]}
@@ -132,10 +149,11 @@ export default function EmployeeDetailPanel({
                 </div>
                 <button
                   type="button"
-                  className="btn"
+                  className="btn sm"
                   onClick={() => go("occurrences", { sel: o.id })}
                 >
-                  {o.status} →
+                  <span>{o.status}</span>
+                  <ArrowRight size={12} aria-hidden="true" />
                 </button>
               </li>
             ))}

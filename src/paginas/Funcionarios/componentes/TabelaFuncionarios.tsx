@@ -1,4 +1,5 @@
-import { TODAY, formatDateBR } from "../../../dados/dadosSimulados";
+import { Pencil, ChevronRight, Users } from "lucide-react";
+import { TODAY } from "../../../dados/dadosSimulados";
 import { Employee, Role } from "../../../tipos";
 
 interface EmployeeTableProps {
@@ -21,111 +22,128 @@ export default function EmployeeTable({
       .split(" ")
       .slice(0, 2)
       .map((p) => p[0])
-      .join("");
+      .join("")
+      .toUpperCase();
 
-  const renderRemoteBadge = (e: Employee) => {
-    if (!e.remote.allowed) {
-      return <span className="badge">Home office: Sem permissão</span>;
-    }
-    if (e.remote.until < TODAY) {
-      return (
-        <span className="badge bad">
-          Home office vencido ({formatDateBR(e.remote.until)})
-        </span>
-      );
-    }
-    return (
-      <span className="badge ok">
-        Home office até {formatDateBR(e.remote.until)}
-      </span>
-    );
-  };
+  const needsRemoteAttention = (e: Employee) =>
+    e.active &&
+    (e.mode === "Remoto" || e.mode === "Híbrido") &&
+    (!e.remote.allowed || e.remote.until < TODAY);
 
   return (
-    <div className="card scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Colaborador</th>
-            <th>Cargo e Setor</th>
-            <th>Regime e Permissão Remota</th>
-            <th>Situação</th>
-            <th style={{ textAlign: "right" }}>Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          {list.map((e, idx) => {
-            const isSelected = detailId === e.id;
-            return (
-              <tr
-                key={e.id}
-                className={isSelected ? "selected-row" : ""}
-                style={{ cursor: "pointer" }}
-                onClick={() => onSelectDetail(isSelected ? "" : e.id)}
-              >
-                <td>
-                  <div className="emp-cell">
-                    <div className={`emp-avatar alt-${idx % 4}`}>
-                      {getInitials(e.name)}
-                    </div>
-                    <div>
-                      <strong>{e.name}</strong>
-                      <div className="cell-sub">
-                        Mat. {e.reg} · {e.schedule.split(" (")[0]}
+    <div className="surface-panel">
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Funcionário</th>
+              <th>Matrícula</th>
+              <th>Departamento</th>
+              <th>Cargo</th>
+              <th>Modalidade</th>
+              <th>Situação</th>
+              <th style={{ textAlign: "right" }}>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((e, idx) => {
+              const isSelected = detailId === e.id;
+              const warnRemote = needsRemoteAttention(e);
+
+              return (
+                <tr
+                  key={e.id}
+                  className={isSelected ? "selected-row" : ""}
+                  style={{ cursor: "pointer" }}
+                  onClick={() => onSelectDetail(isSelected ? "" : e.id)}
+                >
+                  <td>
+                    <div className="emp-cell">
+                      <div className={`emp-avatar alt-${idx % 4}`}>
+                        {getInitials(e.name)}
+                      </div>
+                      <div className="emp-cell-copy">
+                        <strong>{e.name}</strong>
                       </div>
                     </div>
-                  </div>
-                </td>
-                <td>
-                  <strong>{e.role}</strong>
-                  <div className="cell-sub">{e.dept}</div>
-                </td>
-                <td>
-                  <div className="row" style={{ gap: 6 }}>
-                    <span className="badge info">{e.mode}</span>
-                    {renderRemoteBadge(e)}
-                  </div>
-                </td>
-                <td>
-                  <span className={"badge " + (e.active ? "ok" : "bad")}>
-                    {e.active ? "Ativo" : "Inativo"}
-                  </span>
-                </td>
-                <td
-                  style={{ textAlign: "right" }}
-                  onClick={(ev) => ev.stopPropagation()}
-                >
-                  <div className="row" style={{ justifyContent: "flex-end" }}>
-                    {role === "rh" && (
+                  </td>
+                  <td>
+                    <span className="mono-code tabular">{e.reg}</span>
+                  </td>
+                  <td>{e.dept}</td>
+                  <td className="muted-cell">{e.role}</td>
+                  <td>
+                    <span
+                      className={`badge ${warnRemote ? "warn" : "info"}`}
+                      title={
+                        warnRemote
+                          ? "Permissão remota pendente ou vencida — verifique na ficha"
+                          : `Modalidade ${e.mode}`
+                      }
+                    >
+                      {warnRemote && (
+                        <span className="status-dot" aria-hidden="true" />
+                      )}
+                      {e.mode}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`badge ${e.active ? "ok" : ""}`}>
+                      <span className="status-dot" aria-hidden="true" />
+                      {e.active ? "Ativo" : "Inativo"}
+                    </span>
+                  </td>
+                  <td
+                    style={{ textAlign: "right" }}
+                    onClick={(ev) => ev.stopPropagation()}
+                  >
+                    <div className="row" style={{ justifyContent: "flex-end" }}>
+                      {role === "rh" && (
+                        <button
+                          type="button"
+                          className="btn sm"
+                          onClick={() => onEdit(e)}
+                          title={`Editar ${e.name}`}
+                        >
+                          <Pencil size={13} aria-hidden="true" />
+                          <span>Editar</span>
+                        </button>
+                      )}
                       <button
                         type="button"
-                        className="btn"
-                        onClick={() => onEdit(e)}
+                        className={`btn sm ${
+                          isSelected ? "primary-outline" : ""
+                        }`}
+                        onClick={() => onSelectDetail(isSelected ? "" : e.id)}
                       >
-                        Editar
+                        <span>{isSelected ? "Fechar" : "Ficha"}</span>
+                        {!isSelected && (
+                          <ChevronRight size={13} aria-hidden="true" />
+                        )}
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      className={`btn ${isSelected ? "primary-outline" : ""}`}
-                      onClick={() => onSelectDetail(isSelected ? "" : e.id)}
-                    >
-                      {isSelected ? "Fechar" : "Ver ficha"}
-                    </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+            {!list.length && (
+              <tr>
+                <td colSpan={7} className="empty-cell">
+                  <div className="empty-state">
+                    <span className="empty-state-icon" aria-hidden="true">
+                      <Users size={18} />
+                    </span>
+                    <strong>Nenhum funcionário encontrado</strong>
+                    <p>
+                      Ajuste os termos de pesquisa ou limpe os filtros ativos.
+                    </p>
                   </div>
                 </td>
               </tr>
-            );
-          })}
-          {!list.length && (
-            <tr>
-              <td colSpan={5} className="empty-cell">
-                Nenhum funcionário encontrado com os critérios atuais.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,15 @@
 import { useState } from "react";
+import {
+  UserPlus,
+  Users,
+  UserCheck,
+  Laptop,
+  AlertTriangle,
+} from "lucide-react";
 import { useApp, roles } from "../../contexto/ContextoApp";
-import { depts } from "../../dados/dadosSimulados";
+import { depts, TODAY } from "../../dados/dadosSimulados";
 import { Employee } from "../../tipos";
+import PageHeader from "../../componentes/CabecalhoPagina/CabecalhoPagina";
 import EmployeeFilters from "./componentes/FiltrosFuncionario";
 import EmployeeTable from "./componentes/TabelaFuncionarios";
 import EmployeeScheduleGrid from "./componentes/GradeEscalaFuncionario";
@@ -41,7 +49,7 @@ export default function Employees() {
 
   const list = employees.filter(
     (e) =>
-      (e.name + " " + e.reg + " " + e.role)
+      (e.name + " " + e.reg + " " + e.role + " " + e.dept)
         .toLowerCase()
         .includes(q.toLowerCase()) &&
       (!d || e.dept === d) &&
@@ -51,12 +59,16 @@ export default function Employees() {
 
   const selectedEmp = employees.find((e) => e.id === detailId) || null;
   const activeEmployees = list.filter((e) => e.active);
-  const remoteEmployees = activeEmployees.filter(
-    (e) => e.mode === "Remoto" || (e.mode === "Híbrido" && e.remote.allowed),
+  const remoteAuthorized = activeEmployees.filter(
+    (e) =>
+      (e.mode === "Remoto" || e.mode === "Híbrido") &&
+      e.remote.allowed &&
+      e.remote.until >= TODAY,
   );
   const pendingRemote = activeEmployees.filter(
     (e) =>
-      (e.mode === "Remoto" || e.mode === "Híbrido") && !e.remote.allowed,
+      (e.mode === "Remoto" || e.mode === "Híbrido") &&
+      (!e.remote.allowed || e.remote.until < TODAY),
   );
   const empRecs = selectedEmp
     ? recs.filter((r) => r.empId === selectedEmp.id)
@@ -105,71 +117,165 @@ export default function Employees() {
   };
 
   return (
-    <div className="page-stack">
-      <div className="page-header">
-        <div>
-          <h1>Funcionários e Escalas</h1>
-          <p className="sub">
-            {role === "gestor"
-              ? "Consulte os colaboradores e as escalas do setor de Tecnologia."
-              : "Consulte o quadro de colaboradores, escalas semanais e permissões de home office."}
-          </p>
-        </div>
+    <div className="page-stack employees-page">
+      {/* 1. Cabeçalho com título, alternador de visão e botão de cadastrar */}
+      <PageHeader
+        title="Funcionários"
+        description={
+          role === "gestor"
+            ? "Gestão de colaboradores, escalas semanais e jornada do setor de Tecnologia."
+            : "Administração cadastral, regimes de trabalho, escalas e autorizações remotas."
+        }
+        actions={
+          <>
+            <div
+              className="segmented-tabs"
+              role="tablist"
+              aria-label="Modo de visualização"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "table"}
+                className={`segmented-tab ${
+                  viewMode === "table" ? "active" : ""
+                }`}
+                onClick={() => setViewMode("table")}
+              >
+                <span>Quadro</span>
+                <span className="segmented-count">{list.length}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "schedule"}
+                className={`segmented-tab ${
+                  viewMode === "schedule" ? "active" : ""
+                }`}
+                onClick={() => setViewMode("schedule")}
+              >
+                <span>Escala semanal</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "timebank"}
+                className={`segmented-tab ${
+                  viewMode === "timebank" ? "active" : ""
+                }`}
+                onClick={() => setViewMode("timebank")}
+              >
+                <span>Banco de horas</span>
+              </button>
+            </div>
 
-        <div className="page-header-actions">
-          <div
-            className="view-tabs"
-            role="tablist"
-            aria-label="Modo de visualização"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === "table"}
-              className={`view-tab-btn ${viewMode === "table" ? "active" : ""}`}
-              onClick={() => setViewMode("table")}
-            >
-              Lista ({list.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === "schedule"}
-              className={`view-tab-btn ${viewMode === "schedule" ? "active" : ""}`}
-              onClick={() => setViewMode("schedule")}
-            >
-              Escala Semanal
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === "timebank"}
-              className={`view-tab-btn ${viewMode === "timebank" ? "active" : ""}`}
-              onClick={() => setViewMode("timebank")}
-            >
-              Banco de Horas
-            </button>
-          </div>
-
-          {role === "rh" && (
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => {
-                setErr("");
-                setEd(blank());
-              }}
-            >
-              + Novo funcionário
-            </button>
-          )}
-        </div>
-      </div>
+            {role === "rh" && (
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => {
+                  setErr("");
+                  setEd(blank());
+                }}
+              >
+                <UserPlus size={15} strokeWidth={1.9} aria-hidden="true" />
+                <span>Cadastrar funcionário</span>
+              </button>
+            )}
+          </>
+        }
+      />
 
       {viewMode === "timebank" ? (
         <BancoDeHoras embedded />
       ) : (
         <>
+          {/* 2. Indicadores resumidos */}
+          <section className="kpi-grid" aria-label="Resumo do quadro">
+            <div className="kpi-card">
+              <div className="kpi-card-top">
+                <span className="kpi-card-label">Colaboradores filtrados</span>
+                <span className="kpi-icon-box">
+                  <Users size={15} strokeWidth={1.9} aria-hidden="true" />
+                </span>
+              </div>
+              <div className="kpi-card-main">
+                <strong className="kpi-card-value">{list.length}</strong>
+              </div>
+              <div className="kpi-card-foot">
+                <span>No escopo do perfil</span>
+                <strong>{employees.length} total</strong>
+              </div>
+            </div>
+
+            <div className="kpi-card">
+              <div className="kpi-card-top">
+                <span className="kpi-card-label">Cadastros ativos</span>
+                <span className="kpi-icon-box ok">
+                  <UserCheck size={15} strokeWidth={1.9} aria-hidden="true" />
+                </span>
+              </div>
+              <div className="kpi-card-main">
+                <strong className="kpi-card-value tone-ok">
+                  {activeEmployees.length}
+                </strong>
+              </div>
+              <div className="kpi-card-foot">
+                <span>Inativos</span>
+                <strong>{list.length - activeEmployees.length}</strong>
+              </div>
+            </div>
+
+            <div className="kpi-card">
+              <div className="kpi-card-top">
+                <span className="kpi-card-label">Home office autorizado</span>
+                <span className="kpi-icon-box blue">
+                  <Laptop size={15} strokeWidth={1.9} aria-hidden="true" />
+                </span>
+              </div>
+              <div className="kpi-card-main">
+                <strong className="kpi-card-value">
+                  {remoteAuthorized.length}
+                </strong>
+              </div>
+              <div className="kpi-card-foot">
+                <span>Regimes híbrido/remoto</span>
+                <strong>Com vigência ativa</strong>
+              </div>
+            </div>
+
+            <div className="kpi-card">
+              <div className="kpi-card-top">
+                <span className="kpi-card-label">Revisar permissão</span>
+                <span
+                  className={`kpi-icon-box ${
+                    pendingRemote.length > 0 ? "warn" : "ok"
+                  }`}
+                >
+                  <AlertTriangle
+                    size={15}
+                    strokeWidth={1.9}
+                    aria-hidden="true"
+                  />
+                </span>
+              </div>
+              <div className="kpi-card-main">
+                <strong
+                  className={`kpi-card-value ${
+                    pendingRemote.length > 0 ? "tone-warn" : ""
+                  }`}
+                >
+                  {pendingRemote.length}
+                </strong>
+              </div>
+              <div className="kpi-card-foot">
+                <span>Sem autorização ou vencida</span>
+                <strong>{pendingRemote.length > 0 ? "Atenção" : "Em dia"}</strong>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. Barra de pesquisa e filtros organizados */}
           <EmployeeFilters
             q={q}
             setQ={setQ}
@@ -188,36 +294,7 @@ export default function Employees() {
             }}
           />
 
-          <section className="employee-overview" aria-label="Resumo da equipe">
-            <div className="employee-overview-copy">
-              <span className="eyebrow">VISÃO DA EQUIPE</span>
-              <strong>
-                {viewMode === "schedule"
-                  ? "Cobertura prevista para a semana"
-                  : "Panorama dos colaboradores filtrados"}
-              </strong>
-              <span>Os indicadores acompanham os filtros aplicados acima.</span>
-            </div>
-            <div className="employee-metrics">
-              <div className="employee-metric">
-                <span>Colaboradores</span>
-                <strong>{list.length}</strong>
-              </div>
-              <div className="employee-metric success">
-                <span>Ativos</span>
-                <strong>{activeEmployees.length}</strong>
-              </div>
-              <div className="employee-metric info">
-                <span>Home office</span>
-                <strong>{remoteEmployees.length}</strong>
-              </div>
-              <div className="employee-metric warning">
-                <span>Revisar permissão</span>
-                <strong>{pendingRemote.length}</strong>
-              </div>
-            </div>
-          </section>
-
+          {/* 4. Tabela essencial + Painel lateral de detalhes */}
           <div className="split">
             {viewMode === "table" ? (
               <EmployeeTable

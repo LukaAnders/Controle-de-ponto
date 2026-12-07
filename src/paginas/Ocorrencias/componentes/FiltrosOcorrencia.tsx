@@ -1,6 +1,7 @@
 import { Search, RotateCcw } from "lucide-react";
 import { depts, typeLabel } from "../../../dados/dadosSimulados";
 import { Occ, OccType, Role } from "../../../tipos";
+import { isTerminalStatus } from "../regrasOcorrencia";
 
 interface OccurrenceFiltersProps {
   allOccs: Occ[];
@@ -42,85 +43,92 @@ export default function OccurrenceFilters({
     open: allOccs.filter(
       (o) => o.status === "Pendente" || o.status === "Em análise",
     ).length,
-    review: allOccs.filter((o) => o.status === "Encaminhada para revisão")
-      .length,
-    approved: allOccs.filter((o) => o.status === "Aprovada").length,
-    rejected: allOccs.filter((o) => o.status === "Rejeitada").length,
+    pending: allOccs.filter((o) => o.status === "Pendente").length,
+    analise: allOccs.filter(
+      (o) =>
+        o.status === "Em análise" || o.status === "Encaminhada para revisão",
+    ).length,
+    resolvidas: allOccs.filter((o) => isTerminalStatus(o.status)).length,
   };
 
   return (
-    <div className="occ-toolbar">
+    <div className="toolbar-surface occ-toolbar">
       <div
-        className="occ-status-tabs"
+        className="segmented-tabs"
         role="tablist"
-        aria-label="Filtrar por situação"
+        aria-label="Filtrar por situação da ocorrência"
       >
         <button
           type="button"
           role="tab"
           aria-selected={st === ""}
-          className={`occ-tab-btn ${st === "" ? "active" : ""}`}
+          className={`segmented-tab ${st === "" ? "active" : ""}`}
           onClick={() => setSt("")}
         >
-          Todas <span className="occ-tab-count">{counts.all}</span>
+          <span>Todas</span>
+          <span className="segmented-count">{counts.all}</span>
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={st === "abertas"}
-          className={`occ-tab-btn ${st === "abertas" ? "active" : ""}`}
-          onClick={() => setSt("abertas")}
-        >
-          Pendentes <span className="occ-tab-count">{counts.open}</span>
-        </button>
-        {counts.review > 0 && (
+
+        {st === "abertas" && (
           <button
             type="button"
             role="tab"
-            aria-selected={st === "Encaminhada para revisão"}
-            className={`occ-tab-btn ${
-              st === "Encaminhada para revisão" ? "active" : ""
-            }`}
-            onClick={() => setSt("Encaminhada para revisão")}
+            aria-selected
+            className="segmented-tab active"
+            onClick={() => setSt("abertas")}
           >
-            Em revisão <span className="occ-tab-count">{counts.review}</span>
+            <span>Em aberto</span>
+            <span className="segmented-count">{counts.open}</span>
           </button>
         )}
+
         <button
           type="button"
           role="tab"
-          aria-selected={st === "Aprovada"}
-          className={`occ-tab-btn ${st === "Aprovada" ? "active" : ""}`}
-          onClick={() => setSt("Aprovada")}
+          aria-selected={st === "Pendente"}
+          className={`segmented-tab ${st === "Pendente" ? "active" : ""}`}
+          onClick={() => setSt("Pendente")}
         >
-          Aprovadas <span className="occ-tab-count">{counts.approved}</span>
+          <span>Pendentes</span>
+          <span className="segmented-count">{counts.pending}</span>
         </button>
+
         <button
           type="button"
           role="tab"
-          aria-selected={st === "Rejeitada"}
-          className={`occ-tab-btn ${st === "Rejeitada" ? "active" : ""}`}
-          onClick={() => setSt("Rejeitada")}
+          aria-selected={st === "analise"}
+          className={`segmented-tab ${st === "analise" ? "active" : ""}`}
+          onClick={() => setSt("analise")}
         >
-          Rejeitadas <span className="occ-tab-count">{counts.rejected}</span>
+          <span>Em análise</span>
+          <span className="segmented-count">{counts.analise}</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={st === "resolvidas"}
+          className={`segmented-tab ${st === "resolvidas" ? "active" : ""}`}
+          onClick={() => setSt("resolvidas")}
+        >
+          <span>Resolvidas</span>
+          <span className="segmented-count">{counts.resolvidas}</span>
         </button>
       </div>
 
-      <div className="occ-inline-filters">
-        <div className="occ-search-wrap">
-          <Search size={15} className="occ-search-icon" aria-hidden="true" />
+      <div className="filter-controls occ-filter-controls">
+        <div className="search-input-wrap">
+          <Search size={15} className="search-input-icon" aria-hidden="true" />
           <input
             type="search"
-            className="occ-search-input"
             aria-label="Buscar por funcionário, matrícula ou motivo"
-            placeholder="Buscar funcionário ou motivo..."
+            placeholder="Buscar colaborador ou motivo..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
         <select
-          className="occ-select"
           aria-label="Filtrar por tipo de ocorrência"
           value={ty}
           onChange={(e) => setTy(e.target.value)}
@@ -135,8 +143,7 @@ export default function OccurrenceFilters({
 
         {role === "rh" && (
           <select
-            className="occ-select"
-            aria-label="Filtrar por setor"
+            aria-label="Filtrar por departamento"
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
           >
@@ -150,21 +157,20 @@ export default function OccurrenceFilters({
         )}
 
         <select
-          className="occ-select"
           aria-label="Filtrar por prioridade"
           value={prioFilter}
           onChange={(e) => setPrioFilter(e.target.value)}
         >
-          <option value="">Prioridade: Todas</option>
-          <option value="Alta">Prioridade: Alta</option>
-          <option value="Média">Prioridade: Média</option>
-          <option value="Baixa">Prioridade: Baixa</option>
+          <option value="">Todas as prioridades</option>
+          <option value="Alta">Prioridade Alta</option>
+          <option value="Média">Prioridade Média</option>
+          <option value="Baixa">Prioridade Baixa</option>
         </select>
 
         {hasFilters && (
           <button
             type="button"
-            className="btn occ-clear-btn"
+            className="btn sm"
             onClick={onClear}
             title="Limpar filtros ativos"
           >
@@ -173,7 +179,7 @@ export default function OccurrenceFilters({
           </button>
         )}
 
-        <span className="occ-results-counter">
+        <span className="occ-results-counter tabular">
           {filteredCount} de {allOccs.length}
         </span>
       </div>
