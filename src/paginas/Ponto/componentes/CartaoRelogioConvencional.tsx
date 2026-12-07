@@ -61,7 +61,7 @@ export default function ConventionalClockCard({
         <div className="modality-head">
           <div className="modality-title-row">
             <span className="modality-icon-box" aria-hidden="true">
-              <Clock3 size={17} strokeWidth={1.9} />
+              <Clock3 size={16} strokeWidth={1.85} />
             </span>
             <div>
               <span className="modality-tag">Equipamento Físico</span>
@@ -113,7 +113,7 @@ export default function ConventionalClockCard({
       <div className="modality-card-footer">
         <button
           type="button"
-          className="btn primary full-btn"
+          className="btn navy-outline full-btn"
           onClick={handleConventional}
         >
           Registrar por matrícula

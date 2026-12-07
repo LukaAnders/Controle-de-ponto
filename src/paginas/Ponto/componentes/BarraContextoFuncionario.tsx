@@ -1,4 +1,4 @@
-import { UserCheck, Settings2 } from "lucide-react";
+import { Settings2 } from "lucide-react";
 import { formatDateBR } from "../../../dados/dadosSimulados";
 import { Employee, Page, Role } from "../../../tipos";
 
@@ -10,6 +10,15 @@ interface EmployeeContextBarProps {
   isRemoteExpired: boolean;
   onSelectEmployee: (id: string) => void;
   go: (p: Page, q?: Record<string, string>) => void;
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
 }
 
 export default function EmployeeContextBar({
@@ -27,8 +36,8 @@ export default function EmployeeContextBar({
       aria-label="Contexto do colaborador para registro"
     >
       <div className="punch-context-primary">
-        <span className="punch-context-icon" aria-hidden="true">
-          <UserCheck size={17} strokeWidth={1.9} />
+        <span className="emp-avatar" aria-hidden="true">
+          {getInitials(selectedEmployee.name)}
         </span>
 
         {role === "funcionario" ? (
@@ -70,18 +79,18 @@ export default function EmployeeContextBar({
           <small>Autorização Home Office</small>
           <div>
             {isRemoteValid ? (
-              <span className="badge ok">
-                <span className="status-dot" aria-hidden="true" />
+              <span className="inline-indicator">
+                <span className="inline-indicator-dot ok" />
                 Ativa até {formatDateBR(selectedEmployee.remote.until)}
               </span>
             ) : isRemoteExpired ? (
-              <span className="badge bad">
-                <span className="status-dot" aria-hidden="true" />
+              <span className="inline-indicator">
+                <span className="inline-indicator-dot bad" />
                 Vencida em {formatDateBR(selectedEmployee.remote.until)}
               </span>
             ) : (
-              <span className="badge warn">
-                <span className="status-dot" aria-hidden="true" />
+              <span className="inline-indicator">
+                <span className="inline-indicator-dot warn" />
                 Sem permissão remota
               </span>
             )}
@@ -94,7 +103,7 @@ export default function EmployeeContextBar({
             className="btn sm"
             onClick={() => go("employees")}
           >
-            <Settings2 size={13.5} aria-hidden="true" />
+            <Settings2 size={13} aria-hidden="true" />
             <span>Permissões</span>
           </button>
         )}

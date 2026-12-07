@@ -68,14 +68,14 @@ export default function BiometricTurnstileCard({
         <div className="modality-head">
           <div className="modality-title-row">
             <span className="modality-icon-box" aria-hidden="true">
-              <Fingerprint size={17} strokeWidth={1.9} />
+              <Fingerprint size={16} strokeWidth={1.85} />
             </span>
             <div>
               <span className="modality-tag">Controle de Portaria</span>
               <h2 id="mod-catraca-title">Catraca biométrica</h2>
             </div>
           </div>
-          <span className="badge info">Terminal T-01</span>
+          <span className="badge">Terminal T-01</span>
         </div>
 
         <p className="modality-desc">
@@ -98,7 +98,7 @@ export default function BiometricTurnstileCard({
       <div className="modality-card-footer">
         <button
           type="button"
-          className="btn primary full-btn"
+          className="btn navy-solid full-btn"
           onClick={() => handleCatraca(true)}
         >
           Registrar ponto e liberar catraca
@@ -108,7 +108,7 @@ export default function BiometricTurnstileCard({
           className="btn full-btn"
           onClick={() => handleCatraca(false)}
         >
-          <DoorOpen size={15} strokeWidth={1.85} aria-hidden="true" />
+          <DoorOpen size={14} strokeWidth={1.85} aria-hidden="true" />
           <span>Apenas circulação física (sem ponto)</span>
         </button>
       </div>
