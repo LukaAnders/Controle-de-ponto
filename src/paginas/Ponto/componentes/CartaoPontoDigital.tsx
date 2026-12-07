@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Laptop, ScanFace, CheckCircle2 } from "lucide-react";
 import { formatDateBR, now } from "../../../dados/dadosSimulados";
 import { Employee, Rec } from "../../../tipos";
 
@@ -38,7 +39,7 @@ export default function DigitalPunchCard({
       setFaceStep("blocked");
       setFeedback({
         type: "bad",
-        text: `Operação impedida: o cadastro de ${employee.name} encontra-se Inativo.`,
+        text: `Operação impedida: o cadastro de ${employee.name} encontra-se inativo.`,
       });
       return;
     }
@@ -46,11 +47,13 @@ export default function DigitalPunchCard({
     if (loc === "home" && !isRemoteValid) {
       setFaceStep("blocked");
       const reason = isRemoteExpired
-        ? `a autorização remota de ${employee.name} venceu em ${formatDateBR(employee.remote.until)}.`
-        : `${employee.name} não possui autorização de home office cadastrada pelo RH.`;
+        ? `a autorização remota de ${employee.name} venceu em ${formatDateBR(
+            employee.remote.until,
+          )}.`
+        : `${employee.name} não possui autorização de home office ativa.`;
       setFeedback({
         type: "bad",
-        text: `Registro bloqueado: ${reason} Solicite liberação ou altere o local para "Na empresa".`,
+        text: `Registro bloqueado: ${reason} Solicite liberação ao RH ou altere o local para "Na empresa".`,
       });
       return;
     }
@@ -58,15 +61,17 @@ export default function DigitalPunchCard({
     setFaceStep("scanning");
     setFeedback({
       type: "info",
-      text: "Executando verificação facial demonstrativa (nenhuma câmera ou imagem real é utilizada)…",
+      text: "Validando verificação facial simulada (nenhuma câmera real é utilizada)…",
     });
 
     setTimeout(() => {
       setFaceStep("done");
       const detailText =
         loc === "home"
-          ? `Ponto web (${employee.mode} · Home office autorizado até ${formatDateBR(employee.remote.until)})`
-          : "Ponto web (Rede interna da empresa)";
+          ? `Ponto web (${employee.mode} · Home office autorizado até ${formatDateBR(
+              employee.remote.until,
+            )})`
+          : "Ponto web (Rede corporativa)";
       addRec([
         {
           empId: employee.id,
@@ -78,96 +83,109 @@ export default function DigitalPunchCard({
       ]);
       setFeedback({
         type: "ok",
-        text: `Sucesso: Ponto digital registrado para ${employee.name} às ${now()} (${loc === "home" ? "Home office autorizado" : "Presencial"}).`,
+        text: `Ponto digital registrado para ${employee.name} às ${now()} (${
+          loc === "home" ? "Home office" : "Presencial"
+        }).`,
       });
-      notify(`Ponto digital simulado para ${employee.name}.`);
-    }, 900);
+      notify(`Ponto digital registrado para ${employee.name}.`);
+    }, 850);
   };
 
   return (
-    <section className="card modality-card" aria-labelledby="mod-digital-title">
-      <div className="modality-top">
-        <div>
-          <span className="modality-tag">MODALIDADE 1</span>
-          <h2 id="mod-digital-title">Ponto digital</h2>
+    <section
+      className="card modality-card modality-primary"
+      aria-labelledby="mod-digital-title"
+    >
+      <div className="modality-card-body">
+        <div className="modality-head">
+          <div className="modality-title-row">
+            <span className="modality-icon-box primary" aria-hidden="true">
+              <Laptop size={17} strokeWidth={1.9} />
+            </span>
+            <div>
+              <span className="modality-tag">Web & Aplicativo</span>
+              <h2 id="mod-digital-title">Ponto digital</h2>
+            </div>
+          </div>
+          <span className={`badge ${canPunchDigital ? "ok" : "bad"}`}>
+            {canPunchDigital ? "Liberado" : "Restrito"}
+          </span>
         </div>
-        <span className={`badge ${canPunchDigital ? "ok" : "bad"}`}>
-          {canPunchDigital ? "Apto para registro" : "Restrição remota"}
-        </span>
+
+        <p className="modality-desc">
+          Marcação online com verificação facial demonstrativa. Registros
+          externos exigem permissão de home office vigente.
+        </p>
+
+        <div className="modality-kv-box">
+          <div className="modality-kv-row">
+            <span>Colaborador</span>
+            <strong>
+              {employee.name} (Mat. {employee.reg})
+            </strong>
+          </div>
+          <div className="modality-kv-row">
+            <span>Horário de referência</span>
+            <strong className="tabular">{now()}</strong>
+          </div>
+        </div>
+
+        <label>
+          Local de registro
+          <select
+            value={loc}
+            onChange={(ev) => {
+              setLoc(ev.target.value as "empresa" | "home");
+              setFaceStep("idle");
+              setFeedback(null);
+            }}
+          >
+            <option value="empresa">Na empresa (Rede corporativa)</option>
+            <option value="home">Em Home Office (Acesso remoto)</option>
+          </select>
+        </label>
+
+        <div className={`face-sim-box ${faceStep}`}>
+          <span className="face-sim-icon" aria-hidden="true">
+            {faceStep === "done" ? (
+              <CheckCircle2 size={22} strokeWidth={1.85} />
+            ) : (
+              <ScanFace size={22} strokeWidth={1.85} />
+            )}
+          </span>
+          <div className="face-sim-text">
+            <strong>Validação biométrica simulada</strong>
+            <small>
+              {faceStep === "scanning"
+                ? "Conferindo parâmetros de sessão..."
+                : faceStep === "done"
+                  ? "Identidade validada localmente (sem captura de imagem)"
+                  : faceStep === "blocked"
+                    ? "Operação interrompida pela regra de acesso"
+                    : "Pronto para validação — sem acesso à câmera"}
+            </small>
+          </div>
+        </div>
       </div>
 
-      <p className="sub">
-        Registro em ambiente web/app com etapa de verificação facial
-        demonstrativa. O uso em home office exige autorização ativa do RH.
-      </p>
-
-      <div className="modality-meta-list">
-        <div>
-          <span>Funcionário:</span>
-          <strong>
-            {employee.name} (Mat. {employee.reg})
-          </strong>
-        </div>
-        <div>
-          <span>Horário previsto:</span>
-          <strong>{now()}</strong>
-        </div>
-      </div>
-
-      <label>
-        Local da simulação
-        <select
-          value={loc}
-          onChange={(ev) => {
-            setLoc(ev.target.value as "empresa" | "home");
-            setFaceStep("idle");
-            setFeedback(null);
-          }}
+      <div className="modality-card-footer">
+        <button
+          type="button"
+          className="btn primary full-btn"
+          disabled={faceStep === "scanning"}
+          onClick={handleDigitalPunch}
         >
-          <option value="empresa">Na empresa (Rede corporativa)</option>
-          <option value="home">Em Home Office (Acesso externo)</option>
-        </select>
-      </label>
+          {faceStep === "scanning"
+            ? "Validando registro..."
+            : "Registrar ponto digital"}
+        </button>
 
-      <div className={`face-sim-box ${faceStep}`}>
-        <div className="face-sim-icon" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-            <circle cx="12" cy="10" r="3" />
-            <path d="M7 18a5 5 0 0 1 10 0" />
-          </svg>
-        </div>
-        <div className="face-sim-text">
-          <strong>Verificação facial demonstrativa</strong>
-          <small>
-            {faceStep === "scanning"
-              ? "Validando parâmetros simulados..."
-              : faceStep === "done"
-                ? "Validação simulada concluída (sem captura de imagem)"
-                : faceStep === "blocked"
-                  ? "Verificação interrompida por regra de permissão"
-                  : "Simulação visual — nenhuma câmera real é acessada"}
-          </small>
-        </div>
+        {feedback && (
+          <div className={`feedback-banner ${feedback.type}`} role="status">
+            {feedback.text}
+          </div>
+        )}
       </div>
-
-      <button
-        type="button"
-        className="btn primary full-btn"
-        disabled={faceStep === "scanning"}
-        onClick={handleDigitalPunch}
-      >
-        {faceStep === "scanning"
-          ? "Simulando verificação..."
-          : "Simular registro digital"}
-      </button>
-
-      {feedback && (
-        <div className={`feedback-banner ${feedback.type}`} role="status">
-          {feedback.text}
-        </div>
-      )}
     </section>
   );
 }
-

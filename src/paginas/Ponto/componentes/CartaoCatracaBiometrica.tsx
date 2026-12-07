@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Fingerprint, DoorOpen } from "lucide-react";
 import { now } from "../../../dados/dadosSimulados";
 import { Employee, Rec } from "../../../tipos";
 
@@ -14,7 +15,7 @@ export default function BiometricTurnstileCard({
   notify,
 }: BiometricTurnstileCardProps) {
   const [feedback, setFeedback] = useState<string>(
-    "Terminal pronto. Selecione a operação desejada.",
+    "Aguardando seleção no terminal da recepção.",
   );
 
   const handleCatraca = (withAttendance: boolean) => {
@@ -41,7 +42,7 @@ export default function BiometricTurnstileCard({
         },
       ]);
       setFeedback(
-        `Confirmado para ${employee.name}: (1) Registro de jornada gravado + (2) Evento de acesso físico registrado separadamente.`,
+        `Confirmado: registro de jornada gravado + passagem física liberada para ${employee.name}.`,
       );
       notify("Catraca: Registro de ponto + Evento de acesso criados.");
     } else {
@@ -55,7 +56,7 @@ export default function BiometricTurnstileCard({
         },
       ]);
       setFeedback(
-        `Confirmado para ${employee.name}: Registrado SOMENTE Evento de acesso físico. Nenhum registro de ponto foi gerado.`,
+        `Acesso liberado para ${employee.name}: registrado apenas evento físico (sem gerar batida de ponto).`,
       );
       notify("Catraca: Apenas evento de acesso registrado (sem ponto).");
     }
@@ -63,54 +64,54 @@ export default function BiometricTurnstileCard({
 
   return (
     <section className="card modality-card" aria-labelledby="mod-catraca-title">
-      <div className="modality-top">
-        <div>
-          <span className="modality-tag">MODALIDADE 2</span>
-          <h2 id="mod-catraca-title">Catraca biométrica</h2>
+      <div className="modality-card-body">
+        <div className="modality-head">
+          <div className="modality-title-row">
+            <span className="modality-icon-box" aria-hidden="true">
+              <Fingerprint size={17} strokeWidth={1.9} />
+            </span>
+            <div>
+              <span className="modality-tag">Controle de Portaria</span>
+              <h2 id="mod-catraca-title">Catraca biométrica</h2>
+            </div>
+          </div>
+          <span className="badge info">Terminal T-01</span>
         </div>
-        <span className="badge info">Terminal Portaria</span>
+
+        <p className="modality-desc">
+          Distingue a batida oficial de jornada da simples circulação física na
+          portaria, evitando registros indevidos na folha.
+        </p>
+
+        <div className="terminal-screen">
+          <div className="terminal-top">
+            <span>PORTARIA PRINCIPAL · T-01</span>
+            <span className="tabular">{now().split(" ")[1]}</span>
+          </div>
+          <div className="terminal-user">
+            Colaborador: <strong>{employee.name}</strong> (Mat. {employee.reg})
+          </div>
+          <div className="terminal-msg">{feedback}</div>
+        </div>
       </div>
 
-      <p className="sub">
-        Simula o terminal de portaria onde o colaborador escolhe entre registrar
-        sua jornada ou realizar apenas circulação física (eventos tratados
-        separadamente).
-      </p>
-
-      <div className="terminal-screen">
-        <div className="terminal-top">
-          <span>TERMINAL T-01 · RECEPÇÃO</span>
-          <span>{now().split(" ")[1]}</span>
-        </div>
-        <div className="terminal-user">
-          Identificado: <strong>{employee.name}</strong> (Mat. {employee.reg})
-        </div>
-        <div className="terminal-msg">{feedback}</div>
-      </div>
-
-      <div className="catraca-actions">
+      <div className="modality-card-footer">
         <button
           type="button"
           className="btn primary full-btn"
           onClick={() => handleCatraca(true)}
         >
-          1. Registrar ponto (Jornada + Acesso)
+          Registrar ponto e liberar catraca
         </button>
         <button
           type="button"
           className="btn full-btn"
           onClick={() => handleCatraca(false)}
         >
-          2. Apenas entrada/saída (Somente Acesso)
+          <DoorOpen size={15} strokeWidth={1.85} aria-hidden="true" />
+          <span>Apenas circulação física (sem ponto)</span>
         </button>
       </div>
-
-      <small className="helper-note">
-        Nota: “Apenas entrada/saída” registra somente o evento físico de
-        portaria, sem gerar batida na folha de ponto e sem acionar equipamento
-        real.
-      </small>
     </section>
   );
 }
-

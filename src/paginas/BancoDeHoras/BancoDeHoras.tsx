@@ -1,5 +1,14 @@
 import { useState, useEffect, useMemo } from "react";
+import {
+  Download,
+  FilePlus2,
+  Clock,
+  TrendingUp,
+  AlertCircle,
+  CalendarCheck,
+} from "lucide-react";
 import { useApp, SELF } from "../../contexto/ContextoApp";
+import PageHeader from "../../componentes/CabecalhoPagina/CabecalhoPagina";
 import "./BancoDeHoras.css";
 
 interface TimeBankRow {
@@ -292,7 +301,9 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
   const [empId, setEmpId] = useState(
     role === "funcionario" ? SELF : employees[0]?.id || SELF,
   );
-  const [filterMode, setFilterMode] = useState<"all" | "debit" | "extra">("all");
+  const [filterMode, setFilterMode] = useState<"all" | "debit" | "extra">(
+    "all",
+  );
 
   useEffect(() => {
     if (role === "funcionario") {
@@ -327,12 +338,15 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
       0,
     );
     const debitDays = allRows.filter((r) => r.debit !== "00:00").length;
+    const extraDays = allRows.filter((r) => parseMinutes(r.hours) > 480).length;
     const currentBalance = allRows[0]?.balance || "+00:00";
 
     return {
       totalWorked: formatMinutes(totalWorkedMin),
-      totalDebit: totalDebitMin > 0 ? `-${formatMinutes(totalDebitMin)}` : "00:00",
+      totalDebit:
+        totalDebitMin > 0 ? `-${formatMinutes(totalDebitMin)}` : "00:00",
       debitDays,
+      extraDays,
       currentBalance,
       isNegative: currentBalance.startsWith("-"),
     };
@@ -353,7 +367,9 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `banco-de-horas-${empName.toLowerCase().replace(/\s+/g, "-")}.csv`;
+    a.download = `banco-de-horas-${empName
+      .toLowerCase()
+      .replace(/\s+/g, "-")}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     notify(`Extrato de banco de horas de ${empName} exportado em CSV.`);
@@ -362,47 +378,52 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
   return (
     <div className="page-stack tb-page">
       {!embedded && (
-        <div className="page-header">
-          <div>
-            <h1>Banco de Horas</h1>
-          </div>
-          <div className="row">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => go("occurrences")}
-            >
-              Solicitar ajuste / justificativa
-            </button>
-            <button
-              type="button"
-              className="btn primary"
-              onClick={handleExportCsv}
-            >
-              Exportar extrato (CSV)
-            </button>
-          </div>
-        </div>
+        <PageHeader
+          title="Banco de horas"
+          description="Extrato individual de compensação, horas registradas, débitos e evolução diária do saldo."
+          actions={
+            <>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => go("occurrences")}
+              >
+                <FilePlus2 size={15} strokeWidth={1.85} aria-hidden="true" />
+                <span>Solicitar ajuste</span>
+              </button>
+              <button
+                type="button"
+                className="btn primary"
+                onClick={handleExportCsv}
+              >
+                <Download size={15} strokeWidth={1.9} aria-hidden="true" />
+                <span>Exportar CSV</span>
+              </button>
+            </>
+          }
+        />
       )}
 
-      {/* Faixa de Identificação do Colaborador */}
+      {/* 1. Identificação do Funcionário */}
       {selectedEmployee && (
-        <section className="tb-hero-card" aria-label="Colaborador selecionado">
+        <section className="tb-identity-bar" aria-label="Colaborador selecionado">
           <div className="tb-emp-profile">
             <div className="tb-emp-avatar" aria-hidden="true">
               {getInitials(selectedEmployee.name)}
             </div>
             <div className="tb-emp-info">
-              <span className="tb-emp-eyebrow">EXTRATO INDIVIDUAL · OUTUBRO / 2026</span>
-              <strong>{selectedEmployee.name}</strong>
+              <div className="tb-emp-name-row">
+                <strong>{selectedEmployee.name}</strong>
+                <span className="badge info">{selectedEmployee.mode}</span>
+              </div>
               <div className="tb-emp-meta">
                 <span>Matrícula {selectedEmployee.reg}</span>
-                <span>•</span>
+                <span className="tb-dot-sep">·</span>
                 <span>{selectedEmployee.dept}</span>
-                <span>•</span>
+                <span className="tb-dot-sep">·</span>
                 <span>{selectedEmployee.role}</span>
-                <span>•</span>
-                <span>Escala: {selectedEmployee.schedule}</span>
+                <span className="tb-dot-sep">·</span>
+                <span>Escala {selectedEmployee.schedule}</span>
               </div>
             </div>
           </div>
@@ -427,141 +448,174 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
             {embedded && (
               <button
                 type="button"
-                className="btn primary-outline"
+                className="btn sm primary-outline"
                 onClick={handleExportCsv}
               >
-                Exportar CSV
+                <Download size={14} aria-hidden="true" />
+                <span>Exportar CSV</span>
               </button>
             )}
           </div>
         </section>
       )}
 
-      {/* Cards de Indicadores do Banco de Horas */}
-      <section className="tb-kpi-grid" aria-label="Resumo do banco de horas">
-        <div
-          className={`tb-kpi-card ${
-            summary.isNegative ? "is-debit" : "is-positive"
-          }`}
-        >
-          <span className="tb-kpi-label">Saldo Acumulado</span>
-          <div className="tb-kpi-value-row">
-            <strong
-              className={`tb-kpi-value ${
+      {/* 2. Indicadores do Banco de Horas (Saldo Acumulado como destaque principal) */}
+      <section className="tb-metrics-layout" aria-label="Resumo do banco de horas">
+        {/* Destaque Principal: Saldo Acumulado */}
+        <div className="kpi-card featured tb-hero-balance">
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Saldo acumulado</span>
+            <span
+              className={`tb-hero-status ${
                 summary.isNegative ? "negative" : "positive"
               }`}
             >
-              {summary.currentBalance}
-            </strong>
-            <span className={`badge ${summary.isNegative ? "bad" : "ok"}`}>
               {summary.isNegative ? "Saldo devedor" : "Saldo positivo"}
             </span>
           </div>
-          <span className="tb-kpi-sub">
-            Posição atualizada até 26/10/2026
-          </span>
-        </div>
 
-        <div className="tb-kpi-card is-info">
-          <span className="tb-kpi-label">Horas Registradas</span>
-          <div className="tb-kpi-value-row">
-            <strong className="tb-kpi-value">{summary.totalWorked}</strong>
-            <span className="badge info">{allRows.length} dias apurados</span>
-          </div>
-          <span className="tb-kpi-sub">
-            Jornada contratual base de 08:00/dia
-          </span>
-        </div>
-
-        <div className="tb-kpi-card is-debit">
-          <span className="tb-kpi-label">Total de Débitos</span>
-          <div className="tb-kpi-value-row">
-            <strong className="tb-kpi-value negative">
-              {summary.totalDebit}
+          <div className="kpi-card-main">
+            <strong className="tb-hero-balance-value tabular">
+              {summary.currentBalance}
             </strong>
-            <span className="badge warn">
-              {summary.debitDays}{" "}
-              {summary.debitDays === 1 ? "dia com débito" : "dias com débito"}
+          </div>
+
+          <div className="kpi-card-foot">
+            <span>Posição consolidada em 26/10/2026</span>
+            <strong>Outubro / 2026</strong>
+          </div>
+        </div>
+
+        {/* Indicadores Secundários Limpos */}
+        <div className="kpi-card">
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Horas registradas</span>
+            <span className="kpi-icon-box blue">
+              <Clock size={15} strokeWidth={1.9} aria-hidden="true" />
             </span>
           </div>
-          <span className="tb-kpi-sub">
-            Horas faltantes ou saídas antecipadas
-          </span>
+          <div className="kpi-card-main">
+            <strong className="kpi-card-value">{summary.totalWorked}</strong>
+          </div>
+          <div className="kpi-card-foot">
+            <span>Base 08:00/dia</span>
+            <strong>{allRows.length} dias apurados</strong>
+          </div>
         </div>
 
-        <div className="tb-kpi-card">
-          <span className="tb-kpi-label">Ciclo de Compensação</span>
-          <div className="tb-kpi-value-row">
-            <strong className="tb-kpi-value">31/12/2026</strong>
-            <span className="badge ok">Vigente</span>
+        <div className="kpi-card">
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Débitos no período</span>
+            <span
+              className={`kpi-icon-box ${
+                summary.debitDays > 0 ? "warn" : "ok"
+              }`}
+            >
+              <AlertCircle size={15} strokeWidth={1.9} aria-hidden="true" />
+            </span>
           </div>
-          <span className="tb-kpi-sub">
-            Fechamento trimestral do banco de horas
-          </span>
+          <div className="kpi-card-main">
+            <strong
+              className={`kpi-card-value ${
+                summary.debitDays > 0 ? "tone-bad" : ""
+              }`}
+            >
+              {summary.totalDebit}
+            </strong>
+          </div>
+          <div className="kpi-card-foot">
+            <span>Ocorrências de débito</span>
+            <strong>
+              {summary.debitDays} {summary.debitDays === 1 ? "dia" : "dias"}
+            </strong>
+          </div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-card-top">
+            <span className="kpi-card-label">Ciclo de compensação</span>
+            <span className="kpi-icon-box ok">
+              <CalendarCheck size={15} strokeWidth={1.9} aria-hidden="true" />
+            </span>
+          </div>
+          <div className="kpi-card-main">
+            <strong className="kpi-card-value">31/12/2026</strong>
+          </div>
+          <div className="kpi-card-foot">
+            <span>Fechamento trimestral</span>
+            <strong>Vigente</strong>
+          </div>
         </div>
       </section>
 
-      {/* Card Principal com a Tabela Data — Hora — Débito — Saldo */}
-      <section className="card">
-        <div className="tb-toolbar">
-          <div className="tb-toolbar-title">
-            <h2>Movimentação Diária do Banco de Horas</h2>
-            <span>
-              Detalhamento por data das horas cumpridas, débitos gerados e evolução do saldo.
+      {/* 3. Movimentações Diárias */}
+      <section className="surface-panel">
+        <div className="surface-panel-header">
+          <div className="surface-panel-title-group">
+            <h2>Movimentações diárias</h2>
+            <span className="surface-panel-subtitle">
+              Horas cumpridas, variações negativas e saldo progressivo por data
             </span>
           </div>
 
           <div
-            className="tb-filter-pills"
+            className="segmented-tabs"
             role="tablist"
-            aria-label="Filtrar lançamentos"
+            aria-label="Filtrar movimentações"
           >
             <button
               type="button"
               role="tab"
               aria-selected={filterMode === "all"}
-              className={`tb-pill-btn ${filterMode === "all" ? "active" : ""}`}
+              className={`segmented-tab ${filterMode === "all" ? "active" : ""}`}
               onClick={() => setFilterMode("all")}
             >
-              Todos ({allRows.length})
+              <span>Todos</span>
+              <span className="segmented-count">{allRows.length}</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={filterMode === "debit"}
-              className={`tb-pill-btn ${filterMode === "debit" ? "active" : ""}`}
+              className={`segmented-tab ${
+                filterMode === "debit" ? "active" : ""
+              }`}
               onClick={() => setFilterMode("debit")}
             >
-              Com débito ({allRows.filter((r) => r.debit !== "00:00").length})
+              <span>Com débito</span>
+              <span className="segmented-count">{summary.debitDays}</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={filterMode === "extra"}
-              className={`tb-pill-btn ${filterMode === "extra" ? "active" : ""}`}
+              className={`segmented-tab ${
+                filterMode === "extra" ? "active" : ""
+              }`}
               onClick={() => setFilterMode("extra")}
             >
-              Acima de 8h (
-              {allRows.filter((r) => parseMinutes(r.hours) > 480).length})
+              <span>Horas extras</span>
+              <span className="segmented-count">{summary.extraDays}</span>
             </button>
           </div>
         </div>
 
-        <div className="tb-table-wrap">
-          <table className="tb-table" aria-label="Tabela de banco de horas">
+        <div className="scroll">
+          <table className="tb-table" aria-label="Movimentações do banco de horas">
             <thead>
               <tr>
                 <th>Data</th>
-                <th>Hora</th>
+                <th>Modalidade e origem</th>
+                <th>Horas cumpridas</th>
                 <th>Débito</th>
-                <th>Saldo</th>
+                <th style={{ textAlign: "right" }}>Saldo acumulado</th>
               </tr>
             </thead>
             <tbody>
               {filteredRows.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="empty-cell">
-                    Nenhum registro encontrado para o filtro selecionado.
+                  <td colSpan={5} className="empty-cell">
+                    Nenhuma movimentação encontrada para o filtro selecionado.
                   </td>
                 </tr>
               ) : (
@@ -571,28 +625,23 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
                   const hasDebit = row.debit !== "00:00";
                   const isExtra = workedMin > 480;
                   const isNegativeBalance = row.balance.startsWith("-");
-                  const dayNum = row.date.split("/")[0];
 
                   return (
                     <tr key={`${row.date}-${idx}`}>
                       <td>
                         <div className="tb-date-cell">
-                          <div className="tb-date-badge" aria-hidden="true">
-                            <strong>{dayNum}</strong>
-                            <small>{row.weekday}</small>
-                          </div>
-                          <div className="tb-date-info">
-                            <strong>{row.date}</strong>
-                            <small>{row.modality}</small>
-                          </div>
+                          <strong className="tabular">{row.date}</strong>
+                          <span className="tb-weekday-tag">{row.weekday}</span>
                         </div>
                       </td>
+
+                      <td className="muted-cell">{row.modality}</td>
 
                       <td>
                         <div className="tb-hours-cell">
                           <div className="tb-hours-top">
-                            <strong>{row.hours}</strong>
-                            <small>Meta: 08:00</small>
+                            <strong className="tabular">{row.hours}</strong>
+                            <small>de 08:00</small>
                           </div>
                           <div className="tb-hours-bar" aria-hidden="true">
                             <div
@@ -610,21 +659,20 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
                       </td>
 
                       <td>
-                        <span
-                          className={`tb-debit-pill ${
-                            hasDebit ? "has-debit" : "no-debit"
-                          }`}
-                        >
-                          {row.debit}
-                        </span>
+                        {hasDebit ? (
+                          <span className="badge bad tabular">{row.debit}</span>
+                        ) : (
+                          <span className="tb-zero-val tabular">00:00</span>
+                        )}
                       </td>
 
-                      <td>
+                      <td style={{ textAlign: "right" }}>
                         <span
-                          className={`tb-balance-pill ${
-                            isNegativeBalance ? "negative" : "positive"
+                          className={`badge tabular ${
+                            isNegativeBalance ? "bad" : "ok"
                           }`}
                         >
+                          <TrendingUp size={11} aria-hidden="true" />
                           {row.balance}
                         </span>
                       </td>
@@ -635,10 +683,14 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
             </tbody>
             <tfoot>
               <tr>
-                <td>Total acumulado no período ({allRows.length} dias)</td>
-                <td>{summary.totalWorked} trabalhadas</td>
-                <td>{summary.totalDebit} em débito</td>
-                <td>Saldo final: {summary.currentBalance}</td>
+                <td colSpan={2}>
+                  Total consolidado ({allRows.length} dias apurados)
+                </td>
+                <td className="tabular">{summary.totalWorked} cumpridas</td>
+                <td className="tabular">{summary.totalDebit}</td>
+                <td className="tabular" style={{ textAlign: "right" }}>
+                  Saldo: {summary.currentBalance}
+                </td>
               </tr>
             </tfoot>
           </table>
