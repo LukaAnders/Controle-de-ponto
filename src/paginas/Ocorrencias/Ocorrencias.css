@@ -1,90 +1,55 @@
 /* ==========================================================================
-   OCORRÊNCIAS — GESTÃO ADMINISTRATIVA E PAINEL DE DELIBERAÇÃO
+   OCORRÊNCIAS — LAYOUT LIMPO, TABELA UNIFICADA E PAINEL INSPECTOR
    ========================================================================== */
-
-.occ-toolbar {
-  padding: 10px 14px;
-}
-
-.occ-filter-controls {
-  flex: 1;
-  justify-content: flex-end;
-}
 
 .occ-results-counter {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--mut);
   white-space: nowrap;
-  padding-left: 4px;
 }
 
 /* Tabela de Ocorrências */
 .occ-row-urgent td:first-child {
-  box-shadow: inset 3px 0 0 var(--bad);
+  box-shadow: inset 2.5px 0 0 var(--bad-dot);
 }
 
 .occ-title-cell {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 9px;
+}
+
+.occ-type-icon-subtle {
+  color: var(--mut);
+  margin-top: 2px;
+  flex-shrink: 0;
+  display: inline-flex;
 }
 
 .occ-summary-title {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--tx);
-  line-height: 1.35;
-}
-
-.occ-type-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 1px;
-  background: var(--surface-muted);
-  color: var(--navy);
-}
-
-.occ-type-icon.type-incompleto {
-  background: var(--bad-bg);
-  color: var(--bad);
-}
-
-.occ-type-icon.type-justificativa {
-  background: var(--blue-soft);
-  color: var(--blue);
-}
-
-.occ-type-icon.type-homeoffice {
-  background: var(--warn-bg);
-  color: var(--warn);
+  line-height: 1.38;
 }
 
 .occ-status-cell {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 3px;
 }
 
 .occ-stage-sub {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--mut);
-}
-
-.occ-stage-sub strong {
-  color: var(--tx-secondary);
-  font-weight: 600;
+  padding-left: 2px;
 }
 
 /* Painel Lateral de Detalhes e Deliberação */
 .occ-detail-panel {
-  gap: 16px;
+  gap: 15px;
 }
 
 .occ-detail-header-copy {
@@ -103,18 +68,18 @@
 
 .quote-box {
   margin: 0;
-  padding: 11px 14px;
+  padding: 10px 13px;
   background: var(--surface-subtle);
   border: 1px solid var(--bd);
-  border-left: 3px solid var(--blue);
+  border-left: 2.5px solid var(--navy);
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--tx);
   line-height: 1.55;
 }
 
 .occ-notes-inline {
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   font-size: 12px;
   color: var(--mut);
 }
@@ -128,12 +93,12 @@
 .record-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: var(--surface-subtle);
   border: 1px solid var(--bd);
   border-radius: var(--radius-xs);
-  padding: 5px 10px;
-  font-size: 12px;
+  padding: 4px 9px;
+  font-size: 11.5px;
   color: var(--tx);
 }
 
@@ -147,7 +112,7 @@
   background: var(--surface-subtle);
   border: 1px solid var(--bd);
   border-radius: var(--radius-sm);
-  padding: 14px;
+  padding: 13px 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -162,7 +127,7 @@
 }
 
 .occ-requested-at {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--mut);
 }
 
@@ -181,18 +146,18 @@
 .confirm-box {
   background: var(--surface);
   border: 1px solid var(--blue-border);
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-}
-
-/* Bloco de Apoio Informativo (IA) */
-.ai-support-box {
-  background: var(--blue-soft);
-  border: 1px solid var(--blue-border);
-  padding: 12px 14px;
+  padding: 12px 13px;
   border-radius: var(--radius-sm);
   font-size: 12.5px;
+}
+
+/* Bloco de Apoio Informativo (IA) — Discreto, sem excesso de azul */
+.ai-support-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--bd);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -210,12 +175,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--navy);
+  color: var(--tx);
 }
 
 .ai-compact-text {
   margin: 0;
-  color: var(--tx);
+  color: var(--tx-secondary);
   line-height: 1.5;
 }
 
@@ -223,10 +188,14 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
-  color: var(--tx-secondary);
+  font-size: 11.5px;
+  color: var(--mut);
   padding-top: 6px;
-  border-top: 1px solid var(--blue-border);
+  border-top: 1px solid var(--bd);
+}
+
+.ai-sub-points b {
+  color: var(--tx-secondary);
 }
 
 /* Linha do Tempo de Auditoria */
@@ -236,7 +205,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .audit-timeline li {
@@ -244,32 +213,32 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
-  border-left: 2px solid var(--bd-strong);
-  padding-left: 11px;
-  font-size: 12.5px;
+  border-left: 1.5px solid var(--bd-strong);
+  padding-left: 10px;
+  font-size: 12px;
 }
 
 .audit-timeline li strong {
   color: var(--tx);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .audit-time {
   color: var(--mut);
-  font-size: 11.5px;
+  font-size: 11px;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 /* Modal de Nova Ocorrência + Seletor de Relógio */
 .occ-new-modal {
-  width: min(520px, 96vw);
+  width: min(510px, 96vw);
 }
 
 .occ-modal-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 13px;
 }
 
 .occ-modal-row-2 {
@@ -282,10 +251,10 @@
   background: var(--surface-subtle);
   border: 1px solid var(--bd);
   border-radius: var(--radius-sm);
-  padding: 13px 14px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
 
 .occ-time-section-head {
@@ -297,7 +266,7 @@
 }
 
 .occ-field-label {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--tx-secondary);
 }
@@ -314,10 +283,10 @@
 }
 
 .occ-clock-sep {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--mut);
-  padding-bottom: 9px;
+  padding-bottom: 8px;
 }
 
 .occ-clock-field {
@@ -337,37 +306,38 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--tx);
-  padding-right: 38px;
+  padding-right: 36px;
   cursor: pointer;
 }
 
 .occ-clock-trigger {
   position: absolute;
-  right: 5px;
-  width: 28px;
-  height: 28px;
+  right: 4px;
+  width: 26px;
+  height: 26px;
   border: 0;
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--surface-muted);
+  color: var(--tx-secondary);
   border-radius: var(--radius-xs);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .occ-clock-trigger:hover {
-  background: var(--blue-soft-hover);
+  background: var(--blue-soft);
+  color: var(--blue);
 }
 
 .occ-step-summary-bar {
-  background: var(--blue-soft);
-  border: 1px solid var(--blue-border);
-  color: var(--navy);
-  padding: 9px 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--bd);
+  color: var(--tx);
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 /* Tema do timepicker-ui alinhado à identidade PontoNexo */
@@ -375,7 +345,7 @@
   z-index: 9999 !important;
   --tp-primary: #3478D4;
   --tp-on-primary: #FFFFFF;
-  --tp-primary-container: #EEF4FC;
+  --tp-primary-container: #F0F6FE;
   --tp-on-primary-container: #14243A;
   --tp-surface: #FFFFFF;
   --tp-on-surface: #202938;

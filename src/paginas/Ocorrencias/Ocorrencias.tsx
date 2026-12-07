@@ -1,11 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-  Plus,
-  ClipboardList,
-  Clock,
-  SearchCheck,
-  CheckCircle2,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 import { useApp, SELF } from "../../contexto/ContextoApp";
 import { isTerminalStatus } from "./regrasOcorrencia";
 import PageHeader from "../../componentes/CabecalhoPagina/CabecalhoPagina";
@@ -95,7 +89,7 @@ export default function Occurrences() {
         description={
           role === "funcionario"
             ? "Acompanhe suas solicitações de ajuste, justificativas e autorizações de home office."
-            : "Central administrativa de análise, validação e deliberação de ocorrências de jornada."
+            : "Triagem, análise e deliberação administrativa de ocorrências de jornada."
         }
         actions={
           <button
@@ -103,153 +97,122 @@ export default function Occurrences() {
             className="btn primary"
             onClick={() => setShowNewModal(true)}
           >
-            <Plus size={15} strokeWidth={2.1} aria-hidden="true" />
+            <Plus size={14} strokeWidth={2.1} aria-hidden="true" />
             <span>Nova ocorrência</span>
           </button>
         }
       />
 
-      {/* 2. Indicadores de situação (diferenciando Total, Pendentes, Em análise e Resolvidas) */}
+      {/* 2. Faixa unificada de indicadores (sem caixas pesadas ou bordas chamativas) */}
       <section
-        className="kpi-grid"
+        className="metric-strip"
         aria-label="Indicadores de situação das ocorrências"
       >
         <button
           type="button"
-          className={`kpi-card ${!hasActiveFilters ? "active" : ""}`}
+          className={`metric-cell ${!hasActiveFilters ? "active" : ""}`}
           onClick={clearFilters}
         >
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Total registradas</span>
-            <span className="kpi-icon-box">
-              <ClipboardList size={15} strokeWidth={1.9} aria-hidden="true" />
-            </span>
+          <span className="metric-label">
+            <span className="metric-dot" />
+            Total registradas
+          </span>
+          <div className="metric-value-row">
+            <strong className="metric-value">{occs.length}</strong>
           </div>
-          <div className="kpi-card-main">
-            <strong className="kpi-card-value">{occs.length}</strong>
-          </div>
-          <div className="kpi-card-foot">
-            <span>Prioridade alta em aberto</span>
-            <strong style={{ color: highOpenCount > 0 ? "var(--bad-tx)" : undefined }}>
-              {highOpenCount}
-            </strong>
-          </div>
+          <span className="metric-sub">
+            <strong>{highOpenCount}</strong> de prioridade alta em aberto
+          </span>
         </button>
 
         <button
           type="button"
-          className={`kpi-card ${st === "Pendente" ? "active" : ""}`}
+          className={`metric-cell ${st === "Pendente" ? "active" : ""}`}
           onClick={() => {
             setSt(st === "Pendente" ? "" : "Pendente");
             setPrioFilter("");
           }}
         >
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Pendentes</span>
-            <span className="kpi-icon-box warn">
-              <Clock size={15} strokeWidth={1.9} aria-hidden="true" />
-            </span>
+          <span className="metric-label">
+            <span className="metric-dot warn" />
+            Pendentes
+          </span>
+          <div className="metric-value-row">
+            <strong className="metric-value">{pendingCount}</strong>
           </div>
-          <div className="kpi-card-main">
-            <strong
-              className={`kpi-card-value ${
-                pendingCount > 0 ? "tone-warn" : ""
-              }`}
-            >
-              {pendingCount}
-            </strong>
-          </div>
-          <div className="kpi-card-foot">
-            <span>Aguardando triagem inicial</span>
-            <strong>Fila imediata</strong>
-          </div>
+          <span className="metric-sub">Aguardando triagem inicial</span>
         </button>
 
         <button
           type="button"
-          className={`kpi-card ${st === "analise" ? "active" : ""}`}
+          className={`metric-cell ${st === "analise" ? "active" : ""}`}
           onClick={() => {
             setSt(st === "analise" ? "" : "analise");
             setPrioFilter("");
           }}
         >
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Em análise</span>
-            <span className="kpi-icon-box blue">
-              <SearchCheck size={15} strokeWidth={1.9} aria-hidden="true" />
-            </span>
+          <span className="metric-label">
+            <span className="metric-dot blue" />
+            Em análise
+          </span>
+          <div className="metric-value-row">
+            <strong className="metric-value">{inAnalysisCount}</strong>
           </div>
-          <div className="kpi-card-main">
-            <strong
-              className={`kpi-card-value ${
-                inAnalysisCount > 0 ? "tone-blue" : ""
-              }`}
-            >
-              {inAnalysisCount}
-            </strong>
-          </div>
-          <div className="kpi-card-foot">
-            <span>Em verificação ou revisão</span>
-            <strong>RH / Liderança</strong>
-          </div>
+          <span className="metric-sub">Em verificação pelo RH / gestão</span>
         </button>
 
         <button
           type="button"
-          className={`kpi-card ${st === "resolvidas" ? "active" : ""}`}
+          className={`metric-cell ${st === "resolvidas" ? "active" : ""}`}
           onClick={() => {
             setSt(st === "resolvidas" ? "" : "resolvidas");
             setPrioFilter("");
           }}
         >
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Resolvidas</span>
-            <span className="kpi-icon-box ok">
-              <CheckCircle2 size={15} strokeWidth={1.9} aria-hidden="true" />
-            </span>
+          <span className="metric-label">
+            <span className="metric-dot ok" />
+            Resolvidas
+          </span>
+          <div className="metric-value-row">
+            <strong className="metric-value">{resolvedCount}</strong>
           </div>
-          <div className="kpi-card-main">
-            <strong className="kpi-card-value tone-ok">{resolvedCount}</strong>
-          </div>
-          <div className="kpi-card-foot">
-            <span>
-              Aprovadas <strong>{approvedCount}</strong>
-            </span>
-            <span>
-              Rejeitadas <strong>{rejectedCount}</strong>
-            </span>
-          </div>
+          <span className="metric-sub">
+            <strong>{approvedCount}</strong> aprovada
+            {approvedCount === 1 ? "" : "s"} · <strong>{rejectedCount}</strong>{" "}
+            rejeitada{rejectedCount === 1 ? "" : "s"}
+          </span>
         </button>
       </section>
 
-      {/* 3. Filtros organizados */}
-      <OccurrenceFilters
-        allOccs={occs}
-        filteredCount={list.length}
-        search={search}
-        setSearch={setSearch}
-        st={st}
-        setSt={setSt}
-        ty={ty}
-        setTy={setTy}
-        deptFilter={deptFilter}
-        setDeptFilter={setDeptFilter}
-        prioFilter={prioFilter}
-        setPrioFilter={setPrioFilter}
-        role={role}
-        onClear={clearFilters}
-      />
-
-      {/* 4. Tabela de ocorrências + 5. Painel de detalhes */}
+      {/* 3. Superfície única: Abas + Filtros alinhados + Tabela + Painel lateral */}
       <div className="split">
-        <OccurrenceTable
-          list={list}
-          employees={employees}
-          selectedId={selectedOcc?.id}
-          onSelect={setSel}
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={clearFilters}
-        />
+        <div className="surface-panel">
+          <OccurrenceFilters
+            allOccs={occs}
+            filteredCount={list.length}
+            search={search}
+            setSearch={setSearch}
+            st={st}
+            setSt={setSt}
+            ty={ty}
+            setTy={setTy}
+            deptFilter={deptFilter}
+            setDeptFilter={setDeptFilter}
+            prioFilter={prioFilter}
+            setPrioFilter={setPrioFilter}
+            role={role}
+            onClear={clearFilters}
+          />
+
+          <OccurrenceTable
+            list={list}
+            employees={employees}
+            selectedId={selectedOcc?.id}
+            onSelect={setSel}
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={clearFilters}
+          />
+        </div>
 
         {selectedOcc && (
           <OccurrenceDetailPanel
