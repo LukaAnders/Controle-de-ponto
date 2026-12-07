@@ -1,11 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import {
-  Menu,
-  Bell,
-  ChevronRight,
-  PanelLeft,
-  Shield,
-} from "lucide-react";
+import { Menu, Bell, ChevronRight, PanelLeft } from "lucide-react";
 import { useApp, roles } from "../../contexto/ContextoApp";
 import { typeLabel } from "../../dados/dadosSimulados";
 import { Page, Role } from "../../tipos";
@@ -72,17 +66,15 @@ export default function Header({ onOpenMobileNav }: HeaderProps) {
   return (
     <header className="top-header">
       <div className="header-left">
-        {/* Botão Mobile */}
         <button
           type="button"
           className="header-icon-btn header-mobile-trigger"
           onClick={onOpenMobileNav}
           aria-label="Abrir menu de navegação"
         >
-          <Menu size={19} strokeWidth={1.9} aria-hidden="true" />
+          <Menu size={18} strokeWidth={1.85} aria-hidden="true" />
         </button>
 
-        {/* Botão Desktop para alternar recolhimento da barra lateral */}
         <button
           type="button"
           className="header-icon-btn header-desktop-trigger"
@@ -98,14 +90,15 @@ export default function Header({ onOpenMobileNav }: HeaderProps) {
               : "Recolher barra lateral"
           }
         >
-          <PanelLeft size={18} strokeWidth={1.85} aria-hidden="true" />
+          <PanelLeft size={16} strokeWidth={1.85} aria-hidden="true" />
         </button>
 
-        {/* Breadcrumb + Página Atual */}
+        <span className="header-left-sep" aria-hidden="true" />
+
         <nav className="header-breadcrumb" aria-label="Localização atual">
           <span className="header-breadcrumb-section">{currentGroup}</span>
           <ChevronRight
-            size={14}
+            size={13}
             strokeWidth={1.8}
             className="header-breadcrumb-sep"
             aria-hidden="true"
@@ -115,16 +108,11 @@ export default function Header({ onOpenMobileNav }: HeaderProps) {
       </div>
 
       <div className="header-right">
-        {/* Alternador de Perfil de Acesso (Simulação) */}
         <div
           className="header-role-switcher"
           role="group"
           aria-label="Alternar perfil de acesso"
         >
-          <span className="header-role-prefix">
-            <Shield size={13} strokeWidth={1.9} aria-hidden="true" />
-            <span>Perfil:</span>
-          </span>
           {(Object.keys(roles) as Role[]).map((r) => (
             <button
               key={r}
@@ -134,28 +122,27 @@ export default function Header({ onOpenMobileNav }: HeaderProps) {
                 setShowNotif(false);
                 setRole(r);
               }}
-              title={`${roles[r].label} — ${roles[r].scopeNote}`}
+              title={`Visão: ${roles[r].label} — ${roles[r].scopeNote}`}
             >
               {roleNavLabels[r]}
             </button>
           ))}
         </div>
 
-        <div className="header-divider" aria-hidden="true" />
-
-        {/* Notificações */}
         <div className="notif-wrapper" ref={notifRef}>
           <button
             type="button"
             className={`header-notif-trigger ${showNotif ? "active" : ""}`}
             aria-label={`Notificações (${openOccs.length} pendentes)`}
             aria-expanded={showNotif}
-            title="Pendências de jornada"
+            title="Notificações de pendências"
             onClick={() => setShowNotif((v) => !v)}
           >
-            <Bell size={17} strokeWidth={1.85} aria-hidden="true" />
+            <Bell size={15.5} strokeWidth={1.85} aria-hidden="true" />
             {openOccs.length > 0 && (
-              <span className="header-notif-badge">{openOccs.length}</span>
+              <span className="header-notif-count tabular">
+                {openOccs.length}
+              </span>
             )}
           </button>
 
@@ -199,18 +186,19 @@ export default function Header({ onOpenMobileNav }: HeaderProps) {
                       }}
                     >
                       <div className="notif-item-top">
-                        <span
-                          className={`badge ${
-                            item.priority === "Alta"
-                              ? "bad"
-                              : item.priority === "Média"
-                                ? "warn"
-                                : ""
-                          }`}
-                        >
+                        <span className="inline-indicator">
+                          <span
+                            className={`inline-indicator-dot ${
+                              item.priority === "Alta"
+                                ? "bad"
+                                : item.priority === "Média"
+                                  ? "warn"
+                                  : ""
+                            }`}
+                          />
                           {item.priority}
                         </span>
-                        <small>{typeLabel[item.type]}</small>
+                        <small>· {typeLabel[item.type]}</small>
                       </div>
                       <div className="notif-item-title">
                         <strong>{getEmpName(item.empId)}</strong> —{" "}
@@ -228,18 +216,16 @@ export default function Header({ onOpenMobileNav }: HeaderProps) {
           )}
         </div>
 
-        {/* Informações do Usuário */}
+        <div className="header-divider" aria-hidden="true" />
+
         <div
           className="header-user-pill"
-          title={`${roles[role].user} — ${roles[role].scopeNote}`}
+          title={`${roles[role].user} (${roles[role].shortLabel}) — ${roles[role].scopeNote}`}
         >
           <span className="header-user-avatar" aria-hidden="true">
             {roles[role].avatar}
           </span>
-          <div className="header-user-meta">
-            <strong>{roles[role].user}</strong>
-            <small>{roles[role].shortLabel}</small>
-          </div>
+          <span className="header-user-name">{roles[role].user}</span>
         </div>
       </div>
     </header>

@@ -5,7 +5,7 @@
   color: #FFFFFF;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--navy-border);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
   transition: width var(--transition-base);
   position: sticky;
   top: 0;
@@ -18,27 +18,36 @@
   width: var(--sidebar-collapsed-w);
 }
 
+.sidebar button:focus {
+  outline: none;
+}
+
+.sidebar button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px rgba(108, 168, 247, 0.55);
+}
+
 /* Topo da Sidebar — Identidade PontoNexo */
 .sidebar-brand-bar {
   height: var(--header-h);
-  padding: 0 12px 0 14px;
+  padding: 0 10px 0 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   flex-shrink: 0;
 }
 
 .sidebar.collapsed .sidebar-brand-bar {
-  padding: 0 10px;
+  padding: 0;
   justify-content: center;
 }
 
 .sidebar-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   background: transparent;
   border: 0;
   padding: 4px;
@@ -51,15 +60,15 @@
 }
 
 .sidebar-brand:hover {
-  opacity: 0.94;
+  opacity: 0.92;
 }
 
 .sidebar-brand-logo {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   object-fit: contain;
   flex-shrink: 0;
-  border-radius: 6px;
+  border-radius: 5px;
 }
 
 .sidebar-brand-text {
@@ -70,17 +79,17 @@
 }
 
 .sidebar-brand-text strong {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: #FFFFFF;
   white-space: nowrap;
 }
 
 .sidebar-brand-text small {
-  font-size: 11px;
-  font-weight: 500;
-  color: #8BA0BA;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: #7F95B0;
   white-space: nowrap;
 }
 
@@ -89,12 +98,12 @@
 }
 
 .sidebar-collapse-btn {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-sm);
   border: 0;
   background: transparent;
-  color: #8BA0BA;
+  color: #7F95B0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -120,31 +129,37 @@
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   flex: 1;
-  padding: 16px 10px 12px;
+  padding: 14px 10px 12px;
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 0;
 }
 
 .sidebar.collapsed .sidebar-nav {
-  gap: 10px;
-  padding: 14px 10px;
+  gap: 8px;
+  padding: 12px 10px;
+  align-items: center;
 }
 
 .nav-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
+  width: 100%;
+}
+
+.sidebar.collapsed .nav-group {
+  align-items: center;
 }
 
 .nav-section-label {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #7D93AE;
-  padding: 0 12px 4px;
+  letter-spacing: 0.07em;
+  color: #6E84A0;
+  padding: 0 10px 4px;
   white-space: nowrap;
   overflow: hidden;
 }
@@ -162,6 +177,12 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  width: 100%;
+}
+
+.sidebar.collapsed .nav-list {
+  align-items: center;
+  gap: 4px;
 }
 
 .nav-btn {
@@ -169,13 +190,13 @@
   width: 100%;
   background: transparent;
   border: 0;
-  color: #C2D0E0;
+  color: #B4C4D8;
   text-align: left;
-  padding: 9px 12px;
+  padding: 7px 10px;
   border-radius: var(--radius-sm);
   cursor: pointer;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -190,7 +211,7 @@
 .nav-btn-left {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   min-width: 0;
   flex: 1;
 }
@@ -200,10 +221,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
-  color: #8BA0BA;
+  color: #7F95B0;
   transition: color var(--transition-fast);
 }
 
@@ -213,14 +234,19 @@
   white-space: nowrap;
 }
 
+/* Ícone centralizado e limpo no modo recolhido */
 .sidebar.collapsed .nav-btn {
+  width: 38px;
+  height: 38px;
   justify-content: center;
-  padding: 10px 0;
+  padding: 0;
+  border-radius: var(--radius-sm);
 }
 
 .sidebar.collapsed .nav-btn-left {
   justify-content: center;
   gap: 0;
+  flex: 0 0 auto;
 }
 
 .sidebar.collapsed .nav-label,
@@ -234,39 +260,39 @@
 }
 
 .nav-btn:hover .nav-icon-wrap {
-  color: #DCE7F5;
+  color: #D8E4F2;
 }
 
 .nav-btn.active {
-  background: rgba(52, 120, 212, 0.2);
+  background: rgba(52, 120, 212, 0.18);
   color: #FFFFFF;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .nav-btn.active .nav-icon-wrap {
-  color: #6CA8F7;
+  color: #77AEF8;
 }
 
-.nav-btn.active::before {
+.sidebar:not(.collapsed) .nav-btn.active::before {
   content: "";
   position: absolute;
   left: 0;
   top: 7px;
   bottom: 7px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
+  width: 2.5px;
+  border-radius: 0 2px 2px 0;
   background: var(--blue);
 }
 
 /* Contador Discreto de Pendências */
 .nav-counter {
-  background: rgba(255, 255, 255, 0.12);
-  color: #E8EFF7;
+  background: rgba(255, 255, 255, 0.1);
+  color: #DCE6F2;
   font-size: 11px;
-  font-weight: 600;
-  padding: 1px 7px;
+  font-weight: 500;
+  padding: 1px 6px;
   border-radius: 99px;
-  line-height: 1.45;
+  line-height: 1.4;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -278,18 +304,18 @@
 
 .nav-counter-dot {
   position: absolute;
-  top: -1px;
-  right: -2px;
-  width: 7px;
-  height: 7px;
+  top: -2px;
+  right: -3px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--warn);
+  background: var(--warn-dot);
   border: 1.5px solid var(--navy);
 }
 
 /* Rodapé da Sidebar */
 .sidebar-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   flex-direction: column;
 }
@@ -301,18 +327,29 @@
   gap: 2px;
 }
 
+.sidebar.collapsed .sidebar-footer-actions {
+  align-items: center;
+  gap: 4px;
+}
+
 .nav-footer-btn {
-  font-size: 13px;
-  padding: 8px 12px;
-  color: #AEC0D4;
+  font-size: 12.5px;
+  color: #9FB2C9;
 }
 
 .nav-settings-wrap {
   position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar.collapsed .nav-settings-wrap {
+  align-items: center;
 }
 
 .nav-dropdown-chevron {
-  color: #7D93AE;
+  color: #6E84A0;
   flex-shrink: 0;
   transition: transform var(--transition-fast);
 }
@@ -324,7 +361,7 @@
 
 .nav-settings-panel {
   margin-top: 2px;
-  padding: 4px 0 4px 12px;
+  padding: 3px 0 3px 10px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -334,31 +371,31 @@
   width: 100%;
   background: transparent;
   border: 0;
-  color: #9EB2C9;
+  color: #93A8C1;
   text-align: left;
-  padding: 7px 10px;
+  padding: 6px 10px;
   border-radius: var(--radius-sm);
   cursor: pointer;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   white-space: nowrap;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .nav-sub-btn:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.06);
   color: #FFFFFF;
 }
 
 .nav-collapsed-popover {
   position: fixed;
   left: calc(var(--sidebar-collapsed-w) + 8px);
-  bottom: 74px;
-  min-width: 220px;
+  bottom: 68px;
+  min-width: 210px;
   background: var(--navy-light);
   border: 1px solid var(--navy-border);
   border-radius: var(--radius);
@@ -371,39 +408,39 @@
 }
 
 .nav-collapsed-popover-title {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #8BA0BA;
-  padding: 5px 10px 4px;
+  color: #7F95B0;
+  padding: 4px 10px 3px;
 }
 
 /* Usuário Logado */
 .sidebar-user {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(9, 18, 30, 0.25);
+  gap: 9px;
+  padding: 10px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(8, 16, 28, 0.22);
 }
 
 .sidebar.collapsed .sidebar-user {
   justify-content: center;
-  padding: 12px 8px;
+  padding: 10px 0;
 }
 
 .sidebar-user-avatar {
   position: relative;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
   background: var(--navy-subtle);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #FFFFFF;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 11px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -411,13 +448,13 @@
 
 .sidebar-user-status {
   position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 9px;
-  height: 9px;
+  bottom: -1px;
+  right: -1px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #22C55E;
-  border: 2px solid var(--navy);
+  border: 1.5px solid var(--navy);
 }
 
 .sidebar-user-copy {
@@ -433,16 +470,16 @@
 
 .sidebar-user-copy strong {
   color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .sidebar-user-copy small {
-  color: #8BA0BA;
-  font-size: 11.5px;
+  color: #7F95B0;
+  font-size: 11px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -455,9 +492,9 @@
   background: var(--navy);
   color: #FFFFFF;
   border: 1px solid var(--navy-border);
-  padding: 6px 10px;
+  padding: 5px 9px;
   border-radius: var(--radius-sm);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   white-space: nowrap;
   pointer-events: none;
@@ -469,14 +506,14 @@
   display: none;
 }
 
-/* Comportamento Responsivo — Drawer Limpo em Tablet e Celular */
+/* Comportamento Responsivo */
 @media (max-width: 960px) {
   .sidebar {
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 268px;
+    width: 256px;
     transform: translateX(-100%);
     transition: transform var(--transition-base);
     z-index: 95;
@@ -484,7 +521,7 @@
   }
 
   .sidebar.collapsed {
-    width: 268px;
+    width: 256px;
   }
 
   .sidebar.mobile-open {
@@ -495,7 +532,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(20, 36, 58, 0.45);
+    background: rgba(20, 36, 58, 0.42);
     backdrop-filter: blur(1px);
     z-index: 90;
   }
