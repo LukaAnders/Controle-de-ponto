@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { DashboardAnalytics } from "../dadosAnaliticos";
 import { Page } from "../../../tipos";
 
@@ -11,23 +12,24 @@ export default function ModalityDistribution({
   go,
 }: ModalityDistributionProps) {
   return (
-    <div className="chart-panel" aria-labelledby="modalities-heading">
-      <div className="chart-panel-header">
+    <div className="chart-cell" aria-labelledby="modalities-heading">
+      <div className="chart-cell-header">
         <div>
           <h3 id="modalities-heading" className="chart-title">
             Registros por modalidade
           </h3>
           <span className="chart-subtitle">
-            Comparativo de utilização dos meios de marcação de jornada (
-            {analytics.totalPunchRecords} batidas no período)
+            Meios de marcação de jornada ({analytics.totalPunchRecords} batidas
+            no período)
           </span>
         </div>
         <button
           type="button"
-          className="admin-link-btn"
+          className="btn-link"
           onClick={() => go("punch")}
         >
-          Central de Ponto →
+          <span>Central de ponto</span>
+          <ArrowRight size={13} aria-hidden="true" />
         </button>
       </div>
 
@@ -35,12 +37,17 @@ export default function ModalityDistribution({
         {analytics.modalityUsage.map((item) => (
           <div key={item.modality} className="modality-bar-item">
             <div className="modality-bar-header">
-              <div>
+              <div className="modality-bar-title">
                 <strong>{item.label}</strong>
-                <span className="modality-bar-desc"> · {item.description}</span>
+                {item.description && (
+                  <span className="modality-bar-desc">
+                    {" "}
+                    · {item.description}
+                  </span>
+                )}
               </div>
-              <div className="modality-metrics-right">
-                <span className="modality-count-pill">
+              <div className="modality-metrics-right tabular">
+                <span className="modality-count-text">
                   {item.punchCount} reg.
                 </span>
                 <strong className="modality-pct">{item.pct}%</strong>
@@ -59,8 +66,8 @@ export default function ModalityDistribution({
 
             {item.accessOnlyCount > 0 && (
               <div className="modality-access-note">
-                + {item.accessOnlyCount} eventos exclusivos de acesso físico
-                (portaria) contabilizados separadamente da jornada.
+                +{item.accessOnlyCount} eventos exclusivos de acesso físico
+                (portaria) separados da jornada.
               </div>
             )}
           </div>

@@ -1,5 +1,6 @@
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { DashboardAnalytics } from "../dadosAnaliticos";
-import "../VisaoGeral.css";
 
 interface ResumoDiscussaoPeriodoProps {
   analytics: DashboardAnalytics;
@@ -8,35 +9,56 @@ interface ResumoDiscussaoPeriodoProps {
 export default function ResumoDiscussaoPeriodo({
   analytics,
 }: ResumoDiscussaoPeriodoProps) {
+  const [expanded, setExpanded] = useState(false);
+
   return (
     <section
-      className="admin-panel"
+      className="surface-panel complementary-panel"
       aria-labelledby="results-discussion-heading"
     >
-      <div className="admin-section-bar">
-        <div>
-          <h2 id="results-discussion-heading" className="admin-section-title">
-            Análise dos resultados e discussão do período
+      <button
+        type="button"
+        className="complementary-toggle-header"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((prev) => !prev)}
+      >
+        <div className="surface-panel-title-group">
+          <h2 id="results-discussion-heading">
+            Síntese analítica do período
           </h2>
-          
+          <span className="surface-panel-subtitle">
+            Interpretação consolidada dos indicadores para apoio à decisão do RH
+          </span>
         </div>
-        <span className="badge info">Apoio à decisão do RH</span>
-      </div>
 
-      <div className="discussion-grid">
-        {analytics.discussionInsights.map((insight, idx) => (
-          <div key={idx} className="discussion-card">
-            <div className="discussion-card-top">
-              <span
-                className={`discussion-indicator ${insight.tone}`}
-                aria-hidden="true"
-              />
-              <strong>{insight.title}</strong>
+        <div className="row" style={{ gap: 10 }}>
+          <span className="badge">
+            {analytics.discussionInsights.length} apontamentos
+          </span>
+          <ChevronDown
+            size={16}
+            className={`complementary-chevron ${expanded ? "open" : ""}`}
+            aria-hidden="true"
+          />
+        </div>
+      </button>
+
+      {expanded && (
+        <div className="discussion-list">
+          {analytics.discussionInsights.map((insight, idx) => (
+            <div key={idx} className="discussion-item">
+              <div className="discussion-item-head">
+                <span
+                  className={`discussion-dot ${insight.tone}`}
+                  aria-hidden="true"
+                />
+                <strong>{insight.title}</strong>
+              </div>
+              <p className="discussion-item-text">{insight.text}</p>
             </div>
-            <p className="discussion-card-text">{insight.text}</p>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

@@ -1,13 +1,15 @@
 import { useState } from "react";
+import { Clock, ClipboardCheck, Calendar, RotateCcw } from "lucide-react";
 import { useApp } from "../../contexto/ContextoApp";
 import { depts } from "../../dados/dadosSimulados";
+import PageHeader from "../../componentes/CabecalhoPagina/CabecalhoPagina";
 import KpiCards from "./componentes/CartoesIndicadores";
+import RhPrioritiesTable from "./componentes/TabelaPrioridadesRh";
 import PainelGraficosAnaliticos from "./componentes/PainelGraficosAnaliticos";
+import AtividadesRecentes from "./componentes/AtividadesRecentes";
+import LiveTeamSidebar from "./componentes/PainelEquipeAoVivo";
 import ResumoDiscussaoPeriodo from "./componentes/ResumoDiscussaoPeriodo";
 import SecaoRelatoriosDisponiveis from "./componentes/SecaoRelatoriosDisponiveis";
-import RhPrioritiesTable from "./componentes/TabelaPrioridadesRh";
-import LiveTeamSidebar from "./componentes/PainelEquipeAoVivo";
-import AtividadesRecentes from "./componentes/AtividadesRecentes";
 import { PeriodKey, computeDashboardAnalytics } from "./dadosAnaliticos";
 import "./VisaoGeral.css";
 
@@ -39,127 +41,133 @@ export default function Overview() {
   );
 
   return (
-    <div className="overview-admin-page">
-      {/* A. Cabeçalho e atalhos rápidos */}
-      <div className="overview-top-bar">
-        <div className="overview-title-block">
-          <h1>Visão operacional e indicadores</h1>
-        </div>
-
-        <div className="overview-top-actions">
-          <button type="button" className="btn" onClick={() => go("punch")}>
-            Central de Ponto
-          </button>
-          <button
-            type="button"
-            className="btn primary"
-            onClick={() => go("occurrences", { open: "1" })}
-          >
-            Resolver pendências ({openOccs.length})
-          </button>
-        </div>
-      </div>
-
-      {/* B. Navegação por período e filtros administrativos */}
-      <div className="overview-control-bar">
-        <div className="period-tabs" role="tablist" aria-label="Período">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={period === "dia"}
-            className={`period-tab ${period === "dia" ? "active" : ""}`}
-            onClick={() => setPeriod("dia")}
-          >
-            Hoje
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={period === "semana"}
-            className={`period-tab ${period === "semana" ? "active" : ""}`}
-            onClick={() => setPeriod("semana")}
-          >
-            Semana
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={period === "mes"}
-            className={`period-tab ${period === "mes" ? "active" : ""}`}
-            onClick={() => setPeriod("mes")}
-          >
-            Mês
-          </button>
-        </div>
-
-        <div className="subbar-filters">
-          <div className="control-filter-group">
-            <label htmlFor="overview-dept-filter" className="sr-only-label">
-              Setor:
-            </label>
-            <select
-              id="overview-dept-filter"
-              aria-label="Filtrar por setor"
-              className="subbar-select"
-              value={deptFilter}
-              disabled={role === "gestor"}
-              onChange={(e) => setDeptFilter(e.target.value)}
+    <div className="page-stack overview-page">
+      {/* 1. Título e descrição objetiva */}
+      <PageHeader
+        title="Visão geral"
+        description={
+          role === "gestor"
+            ? "Acompanhamento consolidado de frequência, jornada e pendências do setor de Tecnologia."
+            : "Panorama operacional de jornada, frequência, ocorrências e registros de ponto da organização."
+        }
+        actions={
+          <>
+            <button type="button" className="btn" onClick={() => go("punch")}>
+              <Clock size={15} strokeWidth={1.85} aria-hidden="true" />
+              <span>Central de ponto</span>
+            </button>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => go("occurrences", { open: "1" })}
             >
-              <option value="">Todos os setores</option>
-              {depts.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
+              <ClipboardCheck size={15} strokeWidth={1.9} aria-hidden="true" />
+              <span>Resolver pendências ({openOccs.length})</span>
+            </button>
+          </>
+        }
+      />
+
+      {/* 2. Filtros de período e setor */}
+      <div className="toolbar-surface overview-toolbar">
+        <div className="overview-period-group">
+          <div
+            className="segmented-tabs"
+            role="tablist"
+            aria-label="Selecionar período de análise"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={period === "dia"}
+              className={`segmented-tab ${period === "dia" ? "active" : ""}`}
+              onClick={() => setPeriod("dia")}
+            >
+              Hoje
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={period === "semana"}
+              className={`segmented-tab ${period === "semana" ? "active" : ""}`}
+              onClick={() => setPeriod("semana")}
+            >
+              Semana
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={period === "mes"}
+              className={`segmented-tab ${period === "mes" ? "active" : ""}`}
+              onClick={() => setPeriod("mes")}
+            >
+              Mês
+            </button>
           </div>
 
-          <div className="control-filter-group">
-            <label htmlFor="overview-mode-filter" className="sr-only-label">
-              Modalidade:
-            </label>
-            <select
-              id="overview-mode-filter"
-              aria-label="Filtrar por modalidade"
-              className="subbar-select"
-              value={modeFilter}
-              onChange={(e) => setModeFilter(e.target.value)}
-            >
-              <option value="">Todas as modalidades</option>
-              <option value="Presencial">Presencial</option>
-              <option value="Híbrido">Híbrido</option>
-              <option value="Remoto">Remoto</option>
-            </select>
-          </div>
+          <span className="overview-range-label">
+            <Calendar size={13} strokeWidth={1.85} aria-hidden="true" />
+            <span>{analytics.periodRangeLabel}</span>
+          </span>
+        </div>
+
+        <div className="filter-controls">
+          <select
+            id="overview-dept-filter"
+            aria-label="Filtrar por setor"
+            value={deptFilter}
+            disabled={role === "gestor"}
+            onChange={(e) => setDeptFilter(e.target.value)}
+          >
+            <option value="">Todos os setores</option>
+            {depts.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+
+          <select
+            id="overview-mode-filter"
+            aria-label="Filtrar por modalidade"
+            value={modeFilter}
+            onChange={(e) => setModeFilter(e.target.value)}
+          >
+            <option value="">Todas as modalidades</option>
+            <option value="Presencial">Presencial</option>
+            <option value="Híbrido">Híbrido</option>
+            <option value="Remoto">Remoto</option>
+          </select>
 
           {(deptFilter || modeFilter) && (
             <button
               type="button"
-              className="btn admin-row-btn"
+              className="btn sm"
               onClick={() => {
                 setDeptFilter("");
                 setModeFilter("");
               }}
             >
-              Limpar filtros
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>Limpar</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* C. Indicadores principais (Frequência, Horas, Ocorrências, Registros) */}
+      {/* 3. Indicadores principais */}
       <KpiCards analytics={analytics} go={go} />
 
-      {/* D. Pendências prioritárias para o RH */}
+      {/* 4. Pendências prioritárias do RH */}
       <RhPrioritiesTable openOccs={openOccs} go={go} />
 
-      {/* E. Área de análise gráfica */}
+      {/* 5. Gráficos analíticos */}
       <PainelGraficosAnaliticos analytics={analytics} go={go} />
 
-      {/* F. Atividades recentes do sistema */}
+      {/* 6. Atividades recentes */}
       <AtividadesRecentes activities={analytics.recentActivities} go={go} />
 
-      {/* G. Situação dos funcionários (tabela administrativa nominal preservada) */}
+      {/* 7. Situação da equipe */}
       <LiveTeamSidebar
         employees={filteredEmployees}
         recs={recs}
@@ -167,20 +175,25 @@ export default function Overview() {
         go={go}
       />
 
-      {/* H. Resultados e Discussão (Interpretação objetiva dos dados do período) */}
-      <ResumoDiscussaoPeriodo analytics={analytics} />
+      {/* 8. Relatórios e análises complementares */}
+      <div className="overview-complementary-zone">
+        <div className="complementary-divider">
+          <span>Relatórios e análises complementares</span>
+        </div>
 
-      {/* I. Modelos de Relatórios disponíveis com filtros e exportação CSV */}
-      <SecaoRelatoriosDisponiveis
-        employees={employees}
-        occs={occs}
-        recs={recs}
-        initialPeriod={period}
-        initialDept={deptFilter}
-        initialMode={modeFilter}
-        role={role}
-        notify={notify}
-      />
+        <ResumoDiscussaoPeriodo analytics={analytics} />
+
+        <SecaoRelatoriosDisponiveis
+          employees={employees}
+          occs={occs}
+          recs={recs}
+          initialPeriod={period}
+          initialDept={deptFilter}
+          initialMode={modeFilter}
+          role={role}
+          notify={notify}
+        />
+      </div>
     </div>
   );
 }

@@ -401,14 +401,14 @@ export function computeDashboardAnalytics(
       label: "Atrasos e ausências justificadas",
       count: justificationsCount,
       pct: Math.round((justificationsCount / totalOccChart) * 100),
-      color: "#2563eb",
+      color: "#3478D4",
     },
     {
       key: "incompleto",
       label: "Registros incompletos",
       count: incompleteCount,
       pct: Math.round((incompleteCount / totalOccChart) * 100),
-      color: "#dc2626",
+      color: "#D13B3B",
     },
     {
       key: "homeoffice",
@@ -420,7 +420,7 @@ export function computeDashboardAnalytics(
           Math.round((justificationsCount / totalOccChart) * 100) -
           Math.round((incompleteCount / totalOccChart) * 100),
       ),
-      color: "#d97706",
+      color: "#D48217",
     },
   ];
 
@@ -463,7 +463,7 @@ export function computeDashboardAnalytics(
       pct: digPct,
       description:
         null,
-      color: "#2563eb",
+      color: "#3478D4",
     },
     {
       modality: "Catraca",
@@ -473,7 +473,7 @@ export function computeDashboardAnalytics(
       pct: catPct,
       description:
         null,
-      color: "#0f172a",
+      color: "#14243A",
     },
     {
       modality: "Convencional",
@@ -483,7 +483,7 @@ export function computeDashboardAnalytics(
       pct: convPct,
       description:
         null,
-      color: "#0284c7",
+      color: "#6A9EE4",
     },
   ];
 

@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   XCircle,
   AlertTriangle,
+  ArrowRight,
   ChevronRight,
 } from "lucide-react";
 import { Page } from "../../../tipos";
@@ -30,57 +31,60 @@ export default function AtividadesRecentes({
 }: AtividadesRecentesProps) {
   return (
     <section
-      className="admin-panel"
+      className="surface-panel"
       aria-labelledby="recent-activities-heading"
     >
-      <div className="admin-section-bar">
-        <div>
-          <h2 id="recent-activities-heading" className="admin-section-title">
-            Atividades recentes
-          </h2>
-          <span className="admin-section-meta">
-            Últimas movimentações de registros de ponto, justificativas e análises
+      <div className="surface-panel-header">
+        <div className="surface-panel-title-group">
+          <h2 id="recent-activities-heading">Atividades recentes</h2>
+          <span className="surface-panel-subtitle">
+            Últimas marcações de ponto, solicitações e deliberações registradas
           </span>
         </div>
 
         <button
           type="button"
-          className="admin-link-btn"
+          className="btn-link"
           onClick={() => go("punch")}
         >
-          Ver histórico de ponto →
+          <span>Histórico completo</span>
+          <ArrowRight size={14} aria-hidden="true" />
         </button>
       </div>
 
       {activities.length === 0 ? (
-        <div className="activities-empty">
-          Nenhuma movimentação registrada para os filtros atuais.
+        <div className="empty-state">
+          <p>Nenhuma movimentação registrada para os filtros atuais.</p>
         </div>
       ) : (
-        <ul className="activities-feed">
+        <ul className="activities-grid-feed">
           {activities.map((item) => {
             const Icon = categoryIcon[item.category];
             return (
-              <li key={item.id}>
+              <li key={item.id} className="activity-feed-cell">
                 <button
                   type="button"
                   className="activity-row"
                   onClick={() => go(item.targetPage, item.targetQuery)}
                 >
                   <span className={`activity-icon tone-${item.tone}`}>
-                    <Icon size={15} strokeWidth={2} aria-hidden="true" />
+                    <Icon size={15} strokeWidth={1.85} aria-hidden="true" />
                   </span>
 
                   <div className="activity-main">
                     <div className="activity-top-line">
                       <span className="activity-type">{item.typeLabel}</span>
-                      <span className="activity-time">{item.time}</span>
+                      <span className="activity-time tabular">{item.time}</span>
                     </div>
                     <p className="activity-desc">{item.description}</p>
                   </div>
 
                   <div className="activity-right">
-                    <span className={`badge ${item.tone === "neutral" ? "" : item.tone}`}>
+                    <span
+                      className={`badge ${
+                        item.tone === "neutral" ? "" : item.tone
+                      }`}
+                    >
                       {item.status}
                     </span>
                     <ChevronRight

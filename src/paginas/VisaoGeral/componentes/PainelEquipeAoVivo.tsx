@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Search, ArrowRight } from "lucide-react";
 import { Employee, Occ, Page, Rec } from "../../../tipos";
 
 interface LiveTeamSidebarProps {
@@ -28,7 +29,11 @@ const MODALITY_NAME: Record<Rec["modality"], string> = {
 
 const DEFAULT_PUNCH_BY_EMP: Record<
   string,
-  { time: string; modality: string; defaultSituation?: Exclude<EmpSituationKey, "all"> }
+  {
+    time: string;
+    modality: string;
+    defaultSituation?: Exclude<EmpSituationKey, "all">;
+  }
 > = {
   e1: { time: "08:02", modality: "Ponto digital", defaultSituation: "jornada" },
   e2: { time: "11:31", modality: "Ponto digital", defaultSituation: "jornada" },
@@ -59,6 +64,15 @@ const DEFAULT_PUNCH_BY_EMP: Record<
   },
   e8: { time: "08:05", modality: "Ponto digital", defaultSituation: "jornada" },
 };
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+}
 
 export default function LiveTeamSidebar({
   employees,
@@ -119,7 +133,7 @@ export default function LiveTeamSidebar({
     > = {
       jornada: { label: "Em jornada", tone: "ok" },
       intervalo: { label: "Em intervalo", tone: "warn" },
-      pendente: { label: "Com registro pendente", tone: "bad" },
+      pendente: { label: "Registro pendente", tone: "bad" },
       fora: { label: "Fora da jornada", tone: "neutral" },
     };
 
@@ -153,89 +167,66 @@ export default function LiveTeamSidebar({
     return matchesStatus && matchesSearch;
   });
 
+  const tabs: { key: EmpSituationKey; label: string; count: number }[] = [
+    { key: "all", label: "Todos", count: counts.all },
+    { key: "jornada", label: "Em jornada", count: counts.jornada },
+    { key: "intervalo", label: "Em intervalo", count: counts.intervalo },
+    { key: "pendente", label: "Com pendência", count: counts.pendente },
+    { key: "fora", label: "Fora da jornada", count: counts.fora },
+  ];
+
   return (
     <section
-      className="admin-panel"
+      className="surface-panel"
       aria-labelledby="employee-situation-heading"
     >
-      <div className="admin-section-bar">
-        <div>
-          <h2 id="employee-situation-heading" className="admin-section-title">
-            Situação dos funcionários
-          </h2>
-          <span className="admin-section-meta">
-            Acompanhamento nominal de registros e estado atual da jornada
+      <div className="surface-panel-header">
+        <div className="surface-panel-title-group">
+          <h2 id="employee-situation-heading">Situação da equipe</h2>
+          <span className="surface-panel-subtitle">
+            Estado operacional da jornada e último registro nominal
           </span>
         </div>
 
         <button
           type="button"
-          className="admin-link-btn"
+          className="btn-link"
           onClick={() => go("employees")}
         >
-          Cadastro completo de funcionários →
+          <span>Gerenciar funcionários</span>
+          <ArrowRight size={14} aria-hidden="true" />
         </button>
       </div>
 
-      <div className="admin-table-toolbar">
+      <div className="team-table-toolbar">
         <div
-          className="admin-status-filters"
+          className="segmented-tabs"
           role="tablist"
-          aria-label="Filtrar funcionários por situação"
+          aria-label="Filtrar equipe por situação"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={statusFilter === "all"}
-            className={`admin-filter-btn ${statusFilter === "all" ? "active" : ""}`}
-            onClick={() => setStatusFilter("all")}
-          >
-            Todos ({counts.all})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={statusFilter === "jornada"}
-            className={`admin-filter-btn ${statusFilter === "jornada" ? "active" : ""}`}
-            onClick={() => setStatusFilter("jornada")}
-          >
-            Em jornada ({counts.jornada})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={statusFilter === "intervalo"}
-            className={`admin-filter-btn ${statusFilter === "intervalo" ? "active" : ""}`}
-            onClick={() => setStatusFilter("intervalo")}
-          >
-            Em intervalo ({counts.intervalo})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={statusFilter === "pendente"}
-            className={`admin-filter-btn ${statusFilter === "pendente" ? "active" : ""}`}
-            onClick={() => setStatusFilter("pendente")}
-          >
-            Com pendência ({counts.pendente})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={statusFilter === "fora"}
-            className={`admin-filter-btn ${statusFilter === "fora" ? "active" : ""}`}
-            onClick={() => setStatusFilter("fora")}
-          >
-            Fora da jornada ({counts.fora})
-          </button>
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === tab.key}
+              className={`segmented-tab ${
+                statusFilter === tab.key ? "active" : ""
+              }`}
+              onClick={() => setStatusFilter(tab.key)}
+            >
+              <span>{tab.label}</span>
+              <span className="segmented-count">{tab.count}</span>
+            </button>
+          ))}
         </div>
 
-        <div className="admin-search-box">
+        <div className="search-input-wrap">
+          <Search size={15} className="search-input-icon" aria-hidden="true" />
           <input
             type="search"
-            className="admin-search-input"
-            placeholder="Filtrar por nome, matrícula ou setor..."
-            aria-label="Filtrar funcionários por nome, matrícula ou setor"
+            placeholder="Buscar colaborador ou matrícula..."
+            aria-label="Filtrar equipe por nome, matrícula ou setor"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -243,49 +234,58 @@ export default function LiveTeamSidebar({
       </div>
 
       <div className="scroll">
-        <table className="admin-table">
+        <table>
           <thead>
             <tr>
               <th>Funcionário</th>
-              <th>Setor</th>
+              <th>Departamento</th>
               <th>Último registro</th>
-              <th>Modalidade de ponto</th>
-              <th>Situação atual</th>
-              <th className="col-action">Ação</th>
+              <th>Modalidade</th>
+              <th>Situação</th>
+              <th style={{ textAlign: "right" }}>Ação</th>
             </tr>
           </thead>
           <tbody>
-            {visibleRows.map((row) => (
+            {visibleRows.map((row, idx) => (
               <tr key={row.emp.id}>
                 <td>
-                  <div className="admin-emp-name">
-                    <strong>{row.emp.name}</strong>
-                    <span>
-                      Matrícula {row.emp.reg} · {row.emp.role}
+                  <div className="emp-cell">
+                    <span className={`emp-avatar alt-${idx % 4}`}>
+                      {getInitials(row.emp.name)}
                     </span>
+                    <div className="emp-cell-copy">
+                      <strong>{row.emp.name}</strong>
+                      <span className="cell-sub">
+                        Mat. {row.emp.reg} · {row.emp.role}
+                      </span>
+                    </div>
                   </div>
                 </td>
                 <td>{row.emp.dept}</td>
                 <td>
-                  <span className="admin-time-cell">{row.lastTime}</span>
+                  <span className="tabular" style={{ fontWeight: 600 }}>
+                    {row.lastTime}
+                  </span>
                 </td>
                 <td>
-                  <div className="admin-modality-cell">
-                    <span>{row.modalityLabel}</span>
-                    <small>{row.emp.mode}</small>
-                  </div>
+                  <div className="cell-title">{row.modalityLabel}</div>
+                  <div className="cell-sub">{row.emp.mode}</div>
                 </td>
                 <td>
-                  <span className={`admin-status-tag ${row.statusTone}`}>
-                    <span className="admin-status-dot" aria-hidden="true" />
+                  <span
+                    className={`badge ${
+                      row.statusTone === "neutral" ? "" : row.statusTone
+                    }`}
+                  >
+                    <span className="status-dot" aria-hidden="true" />
                     {row.situationLabel}
                   </span>
                 </td>
-                <td className="col-action">
+                <td style={{ textAlign: "right" }}>
                   {row.situationKey === "pendente" ? (
                     <button
                       type="button"
-                      className="btn admin-row-btn"
+                      className="btn sm primary-outline"
                       onClick={() => go("occurrences", { open: "1" })}
                     >
                       Verificar
@@ -293,7 +293,7 @@ export default function LiveTeamSidebar({
                   ) : (
                     <button
                       type="button"
-                      className="btn admin-row-btn"
+                      className="btn sm"
                       onClick={() => go("employees")}
                     >
                       Consultar

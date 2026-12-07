@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowRight } from "lucide-react";
 import {
   DashboardAnalytics,
   EmployeeMetricsRow,
@@ -7,7 +8,6 @@ import {
 } from "../dadosAnaliticos";
 import { Page } from "../../../tipos";
 import ModalityDistribution from "./DistribuicaoModalidades";
-import "../VisaoGeral.css";
 
 interface PainelGraficosAnaliticosProps {
   analytics: DashboardAnalytics;
@@ -34,15 +34,15 @@ export default function PainelGraficosAnaliticos({
   );
 
   // Rosca SVG de Ocorrências por tipo
-  const radius = 52;
+  const radius = 50;
   const circumference = 2 * Math.PI * radius;
   let accumulatedPct = 0;
 
   // Gráfico SVG de Evolução da Frequência
   const svgW = 460;
-  const svgH = 190;
+  const svgH = 188;
   const padL = 36;
-  const padR = 16;
+  const padR = 18;
   const padT = 18;
   const padB = 34;
   const plotW = svgW - padL - padR;
@@ -59,95 +59,235 @@ export default function PainelGraficosAnaliticos({
   });
 
   const linePath = coords
-    .map((c, idx) => `${idx === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
+    .map(
+      (c, idx) => `${idx === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`,
+    )
     .join(" ");
 
   const areaPath =
     coords.length > 0
-      ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+      ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(
+          padT + plotH
+        ).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
       : "";
 
   const targetY = padT + ((100 - analytics.attendanceTargetPct) / 100) * plotH;
 
   return (
     <section
-      className="admin-panel"
+      className="surface-panel"
       aria-labelledby="charts-section-heading"
     >
-      <div className="admin-section-bar">
-        <div>
-          <h2 id="charts-section-heading" className="admin-section-title">
-            Análise gráfica de jornada e ocorrências
-          </h2>
-          <span className="admin-section-meta">
-            Indicadores individuais, evolução temporal e distribuição por categoria
+      <div className="surface-panel-header">
+        <div className="surface-panel-title-group">
+          <h2 id="charts-section-heading">Análise gráfica de jornada</h2>
+          <span className="surface-panel-subtitle">
+            Evolução temporal, desempenho nominal e distribuição por categoria
           </span>
         </div>
 
         <div
-          className="chart-view-tabs"
+          className="segmented-tabs"
           role="tablist"
-          aria-label="Alternar visão por colaborador"
+          aria-label="Alternar indicador por colaborador"
         >
           <button
             type="button"
             role="tab"
             aria-selected={leftTab === "frequencia"}
-            className={`chart-tab-btn ${leftTab === "frequencia" ? "active" : ""}`}
+            className={`segmented-tab ${leftTab === "frequencia" ? "active" : ""}`}
             onClick={() => setLeftTab("frequencia")}
           >
-            Frequência dos funcionários
+            Frequência nominal
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={leftTab === "horas"}
-            className={`chart-tab-btn ${leftTab === "horas" ? "active" : ""}`}
+            className={`segmented-tab ${leftTab === "horas" ? "active" : ""}`}
             onClick={() => setLeftTab("horas")}
           >
-            Horas trabalhadas
+            Horas previstas vs. realizadas
           </button>
         </div>
       </div>
 
-      {/* Linha superior: Frequência dos funcionários (ou Horas) + Evolução temporal */}
-      <div className="charts-grid-top">
-        {/* PAINEL ESQUERDO */}
-        <div className="chart-panel">
+      {/* Grade 2x2 equilibrada */}
+      <div className="analytics-matrix">
+        {/* 1. Evolução da frequência */}
+        <div className="chart-cell">
+          <div className="chart-cell-header">
+            <div>
+              <h3 className="chart-title">Evolução da frequência</h3>
+              <span className="chart-subtitle">
+                Taxa de presença ao longo do período selecionado
+              </span>
+            </div>
+            <div className="chart-legend-inline">
+              <span>
+                <i className="legend-dot worked" /> Presença
+              </span>
+              <span>
+                <i className="legend-line-ref" /> Meta ({analytics.attendanceTargetPct}%)
+              </span>
+            </div>
+          </div>
+
+          <div className="trend-chart-box">
+            <svg
+              viewBox={`0 0 ${svgW} ${svgH}`}
+              className="trend-svg"
+              role="img"
+              aria-label="Gráfico de evolução temporal da frequência"
+            >
+              {[0, 50, 100].map((val) => {
+                const y = padT + ((100 - val) / 100) * plotH;
+                return (
+                  <g key={val}>
+                    <line
+                      x1={padL}
+                      y1={y}
+                      x2={svgW - padR}
+                      y2={y}
+                      stroke="#E6EAF0"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x={padL - 7}
+                      y={y + 4}
+                      textAnchor="end"
+                      className="trend-axis-label"
+                    >
+                      {val}%
+                    </text>
+                  </g>
+                );
+              })}
+
+              <line
+                x1={padL}
+                y1={targetY}
+                x2={svgW - padR}
+                y2={targetY}
+                stroke="#168A4A"
+                strokeWidth="1.2"
+                strokeDasharray="4 4"
+              />
+
+              {areaPath && (
+                <path d={areaPath} fill="rgba(52, 120, 212, 0.08)" />
+              )}
+
+              {linePath && (
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke="#3478D4"
+                  strokeWidth="2.2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+              )}
+
+              {coords.map((pt) => {
+                const isSelected = hoveredPoint?.label === pt.label;
+                const below = pt.pct < analytics.attendanceTargetPct;
+                return (
+                  <g
+                    key={pt.label}
+                    className="trend-point-group"
+                    onMouseEnter={() => setHoveredPoint(pt)}
+                    onMouseLeave={() => setHoveredPoint(null)}
+                  >
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isSelected ? 5.5 : 4}
+                      fill={below ? "#D48217" : "#3478D4"}
+                      stroke="#FFFFFF"
+                      strokeWidth="1.8"
+                    />
+                    <text
+                      x={pt.x}
+                      y={pt.y - 9}
+                      textAnchor="middle"
+                      className="trend-point-val"
+                    >
+                      {pt.pct}%
+                    </text>
+                    <text
+                      x={pt.x}
+                      y={svgH - 15}
+                      textAnchor="middle"
+                      className="trend-axis-label"
+                    >
+                      {pt.label}
+                    </text>
+                    <text
+                      x={pt.x}
+                      y={svgH - 3}
+                      textAnchor="middle"
+                      className="trend-axis-sub"
+                    >
+                      {pt.subLabel}
+                    </text>
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r="14"
+                      fill="transparent"
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+
+            <div className="chart-caption-bar" aria-live="polite">
+              {hoveredPoint ? (
+                <>
+                  <strong>
+                    {hoveredPoint.label} ({hoveredPoint.subLabel}):
+                  </strong>{" "}
+                  {hoveredPoint.present} de {hoveredPoint.active} ativos
+                  presentes ({hoveredPoint.pct}%).
+                  {analytics.previousAttendancePct !== null && (
+                    <>
+                      {" "}
+                      Referência anterior:{" "}
+                      <strong>{analytics.previousAttendancePct}%</strong>.
+                    </>
+                  )}
+                </>
+              ) : (
+                <span>
+                  Passe o cursor sobre os pontos para consultar presença por
+                  intervalo.
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Desempenho por colaborador (Frequência ou Horas) */}
+        <div className="chart-cell">
           {leftTab === "frequencia" ? (
             <>
-              <div className="chart-panel-header">
+              <div className="chart-cell-header">
                 <div>
-                  <h3 className="chart-title">Frequência dos funcionários</h3>
+                  <h3 className="chart-title">Frequência por colaborador</h3>
                   <span className="chart-subtitle">
-                    Meta operacional: {analytics.attendanceTargetPct}% · Clique no
-                    colaborador para consultar
+                    Meta operacional de {analytics.attendanceTargetPct}% · Clique
+                    para inspecionar
                   </span>
                 </div>
-                <div className="chart-kpi-badges">
-                  <span
-                    className={`badge ${belowTargetCount > 0 ? "warn" : "ok"}`}
-                  >
-                    {belowTargetCount > 0
-                      ? `${belowTargetCount} abaixo da meta`
-                      : "Todos na meta"}
-                  </span>
-                </div>
+                <span className={`badge ${belowTargetCount > 0 ? "warn" : "ok"}`}>
+                  {belowTargetCount > 0
+                    ? `${belowTargetCount} abaixo da meta`
+                    : "Todos na meta"}
+                </span>
               </div>
 
               <div className="emp-freq-chart-wrap">
-                <div className="emp-freq-axis-header">
-                  <span>Colaborador</span>
-                  <div className="emp-freq-scale">
-                    <span>0%</span>
-                    <span>50%</span>
-                    <span className="emp-freq-meta-label">
-                      Meta {analytics.attendanceTargetPct}%
-                    </span>
-                    <span>100%</span>
-                  </div>
-                </div>
-
                 <div className="emp-freq-rows">
                   {activeEmpRows.map((row) => {
                     const tone =
@@ -190,7 +330,7 @@ export default function PainelGraficosAnaliticos({
                           </div>
                         </div>
 
-                        <span className={`emp-freq-pct tone-${tone}`}>
+                        <span className={`emp-freq-pct tabular tone-${tone}`}>
                           {row.attendancePct}%
                         </span>
                       </button>
@@ -204,21 +344,20 @@ export default function PainelGraficosAnaliticos({
                   )}
                 </div>
 
-                <div className="chart-detail-bar" aria-live="polite">
+                <div className="chart-caption-bar" aria-live="polite">
                   {hoveredEmp ? (
                     <>
                       <strong>{hoveredEmp.emp.name}</strong> ({hoveredEmp.emp.dept}
-                      ) — {hoveredEmp.workedDays}/{hoveredEmp.expectedDays} dias
-                      trabalhados ({hoveredEmp.attendancePct}%),{" "}
-                      {hoveredEmp.delays}{" "}
+                      ) — {hoveredEmp.workedDays}/{hoveredEmp.expectedDays} dias (
+                      {hoveredEmp.attendancePct}%), {hoveredEmp.delays}{" "}
                       {hoveredEmp.delays === 1 ? "atraso" : "atrasos"},{" "}
                       {hoveredEmp.absences}{" "}
                       {hoveredEmp.absences === 1 ? "falta" : "faltas"}.
                     </>
                   ) : (
                     <span>
-                      Passe o mouse sobre um colaborador para ver dias, atrasos e
-                      faltas no período.
+                      Selecione ou aponte para um colaborador para detalhar dias e
+                      variações.
                     </span>
                   )}
                 </div>
@@ -226,10 +365,10 @@ export default function PainelGraficosAnaliticos({
             </>
           ) : (
             <>
-              <div className="chart-panel-header">
+              <div className="chart-cell-header">
                 <div>
                   <h3 className="chart-title">
-                    Horas trabalhadas (Previstas vs. Realizadas)
+                    Horas previstas vs. realizadas
                   </h3>
                   <span className="chart-subtitle">
                     Comparativo individual de carga horária no período
@@ -257,10 +396,9 @@ export default function PainelGraficosAnaliticos({
                     <div key={row.emp.id} className="hours-comp-row">
                       <div className="hours-comp-head">
                         <strong>
-                          {row.emp.name}{" "}
-                          <small>({row.emp.dept})</small>
+                          {row.emp.name} <small>({row.emp.dept})</small>
                         </strong>
-                        <span>
+                        <span className="tabular">
                           {formatHours(row.workedHours)} /{" "}
                           {formatHours(row.expectedHours)}{" "}
                           <b
@@ -294,204 +432,41 @@ export default function PainelGraficosAnaliticos({
           )}
         </div>
 
-        {/* PAINEL DIREITO: Evolução da frequência */}
-        <div className="chart-panel">
-          <div className="chart-panel-header">
+        {/* 3. Ocorrências por categoria */}
+        <div className="chart-cell">
+          <div className="chart-cell-header">
             <div>
-              <h3 className="chart-title">Evolução da frequência</h3>
+              <h3 className="chart-title">Ocorrências por categoria</h3>
               <span className="chart-subtitle">
-                Taxa de presença ao longo do período selecionado
-              </span>
-            </div>
-            <div className="chart-legend-inline">
-              <span>
-                <i className="legend-dot worked" /> Frequência
-              </span>
-              <span>
-                <i className="legend-line-ref" /> Meta ({analytics.attendanceTargetPct}%)
-              </span>
-            </div>
-          </div>
-
-          <div className="trend-chart-box">
-            <svg
-              viewBox={`0 0 ${svgW} ${svgH}`}
-              className="trend-svg"
-              role="img"
-              aria-label="Gráfico de linha de evolução temporal da frequência"
-            >
-              {/* Linhas de grade horizontais (0%, 50%, 100%) */}
-              {[0, 50, 100].map((val) => {
-                const y = padT + ((100 - val) / 100) * plotH;
-                return (
-                  <g key={val}>
-                    <line
-                      x1={padL}
-                      y1={y}
-                      x2={svgW - padR}
-                      y2={y}
-                      stroke="#e2e8f0"
-                      strokeWidth="1"
-                    />
-                    <text
-                      x={padL - 6}
-                      y={y + 4}
-                      textAnchor="end"
-                      className="trend-axis-label"
-                    >
-                      {val}%
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Linha de referência da Meta (95%) */}
-              <line
-                x1={padL}
-                y1={targetY}
-                x2={svgW - padR}
-                y2={targetY}
-                stroke="#16a34a"
-                strokeWidth="1.2"
-                strokeDasharray="4 4"
-              />
-
-              {/* Área discreta sob a curva */}
-              {areaPath && (
-                <path
-                  d={areaPath}
-                  fill="rgba(37, 99, 235, 0.08)"
-                />
-              )}
-
-              {/* Linha principal */}
-              {linePath && (
-                <path
-                  d={linePath}
-                  fill="none"
-                  stroke="#2563eb"
-                  strokeWidth="2.2"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                />
-              )}
-
-              {/* Pontos interativos + labels do eixo X */}
-              {coords.map((pt) => {
-                const isSelected = hoveredPoint?.label === pt.label;
-                const below = pt.pct < analytics.attendanceTargetPct;
-                return (
-                  <g
-                    key={pt.label}
-                    className="trend-point-group"
-                    onMouseEnter={() => setHoveredPoint(pt)}
-                    onMouseLeave={() => setHoveredPoint(null)}
-                  >
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r={isSelected ? 5.5 : 4}
-                      fill={below ? "#d97706" : "#2563eb"}
-                      stroke="#ffffff"
-                      strokeWidth="1.5"
-                    />
-                    <text
-                      x={pt.x}
-                      y={pt.y - 9}
-                      textAnchor="middle"
-                      className="trend-point-val"
-                    >
-                      {pt.pct}%
-                    </text>
-                    <text
-                      x={pt.x}
-                      y={svgH - 14}
-                      textAnchor="middle"
-                      className="trend-axis-label"
-                    >
-                      {pt.label}
-                    </text>
-                    <text
-                      x={pt.x}
-                      y={svgH - 3}
-                      textAnchor="middle"
-                      className="trend-axis-sub"
-                    >
-                      {pt.subLabel}
-                    </text>
-                    <circle
-                      cx={pt.x}
-                      cy={pt.y}
-                      r="14"
-                      fill="transparent"
-                    />
-                  </g>
-                );
-              })}
-            </svg>
-
-            <div className="chart-detail-bar" aria-live="polite">
-              {hoveredPoint ? (
-                <>
-                  <strong>
-                    {hoveredPoint.label} ({hoveredPoint.subLabel}):
-                  </strong>{" "}
-                  {hoveredPoint.present} de {hoveredPoint.active} ativos
-                  presentes ({hoveredPoint.pct}%).
-                  {analytics.previousAttendancePct !== null && (
-                    <>
-                      {" "}
-                      Referência anterior:{" "}
-                      <strong>{analytics.previousAttendancePct}%</strong>.
-                    </>
-                  )}
-                </>
-              ) : (
-                <span>
-                  Passe o mouse sobre os pontos da linha para detalhar a
-                  presença por intervalo.
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Linha inferior: Ocorrências por tipo + Modalidades */}
-      <div className="charts-grid-bottom-split">
-        <div className="chart-panel">
-          <div className="chart-panel-header">
-            <div>
-              <h3 className="chart-title">Ocorrências por tipo</h3>
-              <span className="chart-subtitle">
-                Clique em uma categoria para abrir os registros relacionados
+                Distribuição por natureza da solicitação
               </span>
             </div>
             <button
               type="button"
-              className="admin-link-btn"
+              className="btn-link"
               onClick={() => go("occurrences")}
             >
-              Ver todas →
+              <span>Ver todas</span>
+              <ArrowRight size={13} aria-hidden="true" />
             </button>
           </div>
 
           <div className="donut-chart-layout">
             <div className="donut-svg-wrap">
               <svg
-                width="142"
-                height="142"
-                viewBox="0 0 142 142"
+                width="136"
+                height="136"
+                viewBox="0 0 136 136"
                 role="img"
-                aria-label="Gráfico de rosca de ocorrências por tipo"
+                aria-label="Gráfico de rosca de ocorrências por categoria"
               >
                 <circle
-                  cx="71"
-                  cy="71"
+                  cx="68"
+                  cy="68"
                   r={radius}
                   fill="none"
-                  stroke="#e2e8f0"
-                  strokeWidth="18"
+                  stroke="#E6EAF0"
+                  strokeWidth="16"
                 />
                 {analytics.totalOccurrences > 0 &&
                   analytics.occDistribution.map((slice) => {
@@ -504,16 +479,19 @@ export default function PainelGraficosAnaliticos({
                     return (
                       <circle
                         key={slice.key}
-                        cx="71"
-                        cy="71"
+                        cx="68"
+                        cy="68"
                         r={radius}
                         fill="none"
                         stroke={slice.color}
-                        strokeWidth={isHovered ? "21" : "18"}
+                        strokeWidth={isHovered ? "19" : "16"}
                         strokeDasharray={`${strokeLength} ${circumference}`}
                         strokeDashoffset={strokeOffset}
-                        transform="rotate(-90 71 71)"
-                        style={{ cursor: "pointer", transition: "stroke-width 0.15s ease" }}
+                        transform="rotate(-90 68 68)"
+                        style={{
+                          cursor: "pointer",
+                          transition: "stroke-width 0.15s ease",
+                        }}
                         onMouseEnter={() => setHoveredOccKey(slice.key)}
                         onMouseLeave={() => setHoveredOccKey(null)}
                         onClick={() => go("occurrences", { type: slice.key })}
@@ -523,16 +501,16 @@ export default function PainelGraficosAnaliticos({
                     );
                   })}
                 <text
-                  x="71"
-                  y="67"
+                  x="68"
+                  y="64"
                   textAnchor="middle"
                   className="donut-center-num"
                 >
                   {analytics.totalOccurrences}
                 </text>
                 <text
-                  x="71"
-                  y="84"
+                  x="68"
+                  y="81"
                   textAnchor="middle"
                   className="donut-center-label"
                 >
@@ -546,7 +524,7 @@ export default function PainelGraficosAnaliticos({
                 <button
                   key={item.key}
                   type="button"
-                  className={`donut-legend-item donut-legend-clickable ${
+                  className={`donut-legend-row ${
                     hoveredOccKey === item.key ? "hovered" : ""
                   }`}
                   onMouseEnter={() => setHoveredOccKey(item.key)}
@@ -560,7 +538,7 @@ export default function PainelGraficosAnaliticos({
                     />
                     <span className="donut-legend-name">{item.label}</span>
                   </div>
-                  <div className="donut-legend-right">
+                  <div className="donut-legend-right tabular">
                     <strong>{item.count}</strong>
                     <span>({item.pct}%)</span>
                   </div>
@@ -569,18 +547,17 @@ export default function PainelGraficosAnaliticos({
 
               <div className="donut-summary-foot">
                 <span>
-                  Resolvidas:{" "}
-                  <strong>{analytics.resolvedOccurrences}</strong>
+                  Resolvidas: <strong>{analytics.resolvedOccurrences}</strong>
                 </span>
                 <span>
-                  Em aberto:{" "}
-                  <strong>{analytics.openOccurrences}</strong>
+                  Em aberto: <strong>{analytics.openOccurrences}</strong>
                 </span>
               </div>
             </div>
           </div>
         </div>
 
+        {/* 4. Registros por modalidade */}
         <ModalityDistribution analytics={analytics} go={go} />
       </div>
     </section>

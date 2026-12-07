@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Download, Printer, X, FileSpreadsheet } from "lucide-react";
 import { depts, formatDateBR, typeLabel } from "../../../dados/dadosSimulados";
 import { Employee, Mode, Occ, Rec, Role } from "../../../tipos";
 import {
@@ -7,7 +8,6 @@ import {
   exportReportToCsv,
   formatHours,
 } from "../dadosAnaliticos";
-import "../VisaoGeral.css";
 
 export type ReportModelId =
   | "frequencia"
@@ -29,7 +29,7 @@ const REPORT_MODELS: ReportCardDef[] = [
     code: "REL-01",
     title: "Frequência dos funcionários",
     subtitle:
-      "Consolidação de presença, dias trabalhados, faltas, atrasos e taxa de assiduidade nominal.",
+      "Presença, dias trabalhados, faltas, atrasos e taxa de assiduidade nominal.",
     columnsSummary:
       "Funcionário · Matrícula · Setor · Dias trabalhados · Faltas · Atrasos · % Frequência",
   },
@@ -38,7 +38,7 @@ const REPORT_MODELS: ReportCardDef[] = [
     code: "REL-02",
     title: "Horas trabalhadas e saldo",
     subtitle:
-      "Comparativo entre carga horária prevista, horas realizadas, horas extras e saldo demonstrativo.",
+      "Comparativo entre carga prevista, horas realizadas, extras e saldo líquido.",
     columnsSummary:
       "Funcionário · Setor · Horas previstas · Horas realizadas · Horas extras · Saldo",
   },
@@ -47,7 +47,7 @@ const REPORT_MODELS: ReportCardDef[] = [
     code: "REL-03",
     title: "Ocorrências e justificativas",
     subtitle:
-      "Relação detalhada de inconsistências, pedidos de abono, status e responsável pela deliberação.",
+      "Relação de inconsistências, pedidos de abono, status e responsável pela análise.",
     columnsSummary:
       "Funcionário · Tipo · Data · Descrição · Status · Justificativa · Responsável",
   },
@@ -56,7 +56,7 @@ const REPORT_MODELS: ReportCardDef[] = [
     code: "REL-04",
     title: "Registros por modalidade",
     subtitle:
-      "Volume e percentual de utilização entre Ponto Digital, Catraca Biométrica e Relógio Convencional.",
+      "Volume e percentual entre Ponto Digital, Catraca Biométrica e Relógio REP.",
     columnsSummary:
       "Modalidade · Registros de ponto · Eventos de acesso · % Utilização · Período",
   },
@@ -85,7 +85,6 @@ export default function SecaoRelatoriosDisponiveis({
 }: SecaoRelatoriosDisponiveisProps) {
   const [activeReport, setActiveReport] = useState<ReportModelId | null>(null);
 
-  // Filtros internos do visualizador de relatórios
   const [repPeriod, setRepPeriod] = useState<PeriodKey>(initialPeriod);
   const [repDept, setRepDept] = useState<string>(initialDept);
   const [repEmpId, setRepEmpId] = useState<string>("");
@@ -101,7 +100,6 @@ export default function SecaoRelatoriosDisponiveis({
     setActiveReport(id);
   };
 
-  // Filtra funcionários de acordo com os filtros ativos no relatório
   const filteredEmps = employees.filter(
     (e) =>
       (!repDept || e.dept === repDept) &&
@@ -202,7 +200,9 @@ export default function SecaoRelatoriosDisponiveis({
         filteredOccs.map((o) => {
           const emp = employees.find((e) => e.id === o.empId);
           const lastAudit =
-            o.history.length > 1 ? o.history[o.history.length - 1].by : "Aguardando RH";
+            o.history.length > 1
+              ? o.history[o.history.length - 1].by
+              : "Aguardando RH";
           return [
             emp?.name ?? "Colaborador",
             emp?.dept ?? "—",
@@ -242,51 +242,51 @@ export default function SecaoRelatoriosDisponiveis({
 
   return (
     <section
-      className="admin-panel"
+      className="surface-panel complementary-panel"
       aria-labelledby="available-reports-heading"
     >
-      <div className="admin-section-bar">
-        <div>
-          <h2 id="available-reports-heading" className="admin-section-title">
-            Relatórios disponíveis
-          </h2>
-          <span className="admin-section-meta">
-            Modelos estruturados para conferência gerencial, auditoria de
-            jornada e exportação em CSV
+      <div className="surface-panel-header">
+        <div className="surface-panel-title-group">
+          <h2 id="available-reports-heading">Relatórios e exportação CSV</h2>
+          <span className="surface-panel-subtitle">
+            Modelos estruturados para conferência gerencial e auditoria de
+            jornada
           </span>
         </div>
-        <span className="badge">4 modelos padronizados</span>
+        <span className="badge">
+          <FileSpreadsheet size={12} aria-hidden="true" />4 modelos
+        </span>
       </div>
 
-      <div className="reports-cards-grid">
+      {/* Lista compacta e discreta de relatórios (sem excesso de cards pesados) */}
+      <div className="reports-compact-strip">
         {REPORT_MODELS.map((rep) => {
           const isOpen = activeReport === rep.id;
           return (
             <div
               key={rep.id}
-              className={`report-model-card ${isOpen ? "active" : ""}`}
+              className={`report-strip-item ${isOpen ? "active" : ""}`}
             >
-              <div className="report-model-top">
-                <span className="report-code-tag">{rep.code}</span>
+              <div className="report-strip-head">
+                <span className="mono-code">{rep.code}</span>
                 <button
                   type="button"
-                  className={`btn ${isOpen ? "primary" : "primary-outline"} report-open-btn`}
+                  className={`btn sm ${isOpen ? "primary" : ""}`}
                   onClick={() =>
                     isOpen ? setActiveReport(null) : openReport(rep.id)
                   }
                 >
-                  {isOpen ? "Fechar visualização" : "Visualizar relatório"}
+                  {isOpen ? "Ocultar" : "Abrir"}
                 </button>
               </div>
-              <h3 className="report-model-title">{rep.title}</h3>
-              <p className="report-model-desc">{rep.subtitle}</p>
-              <small className="report-model-cols">{rep.columnsSummary}</small>
+              <strong className="report-strip-title">{rep.title}</strong>
+              <p className="report-strip-desc">{rep.subtitle}</p>
             </div>
           );
         })}
       </div>
 
-      {/* Painel de Visualização do Relatório Selecionado */}
+      {/* Visualizador do Relatório Selecionado */}
       {activeReport && currentModelDef && (
         <div
           className="report-viewer-box"
@@ -295,42 +295,43 @@ export default function SecaoRelatoriosDisponiveis({
         >
           <div className="report-viewer-header">
             <div>
-              <span className="report-code-tag">{currentModelDef.code}</span>
-              <h3 className="report-viewer-title">
-                Modelo de Relatório: {currentModelDef.title}
-              </h3>
-              <span className="report-viewer-sub">
-                Período analisado:{" "}
-                <strong>{repAnalytics.periodRangeLabel}</strong>
-              </span>
+              <div className="row" style={{ gap: 8, marginBottom: 4 }}>
+                <span className="mono-code">{currentModelDef.code}</span>
+                <span className="report-viewer-sub">
+                  Período: <strong>{repAnalytics.periodRangeLabel}</strong>
+                </span>
+              </div>
+              <h3 className="report-viewer-title">{currentModelDef.title}</h3>
             </div>
 
             <div className="report-viewer-actions">
               <button
                 type="button"
-                className="btn primary"
+                className="btn sm primary"
                 onClick={handleExportCsv}
               >
-                Exportar CSV
+                <Download size={14} aria-hidden="true" />
+                <span>Exportar CSV</span>
               </button>
               <button
                 type="button"
-                className="btn"
+                className="btn sm"
                 onClick={() => window.print()}
               >
-                Imprimir
+                <Printer size={14} aria-hidden="true" />
+                <span>Imprimir</span>
               </button>
               <button
                 type="button"
-                className="btn"
+                className="btn sm icon-only"
+                aria-label="Fechar relatório"
                 onClick={() => setActiveReport(null)}
               >
-                Fechar ✕
+                <X size={15} aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* Barra de Filtros do Relatório */}
           <div className="report-filters-bar">
             <label className="report-filter-item">
               <span>Período</span>
@@ -412,19 +413,18 @@ export default function SecaoRelatoriosDisponiveis({
             </label>
           </div>
 
-          {/* Tabela do Relatório 1 — Frequência dos funcionários */}
           {activeReport === "frequencia" && (
             <div className="scroll">
-              <table className="admin-table">
+              <table>
                 <thead>
                   <tr>
-                    <th>Nome do funcionário</th>
+                    <th>Funcionário</th>
                     <th>Matrícula</th>
                     <th>Setor</th>
                     <th>Dias trabalhados</th>
                     <th>Faltas</th>
                     <th>Atrasos</th>
-                    <th>Percentual de frequência</th>
+                    <th>Frequência</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -438,13 +438,13 @@ export default function SecaoRelatoriosDisponiveis({
                           </span>
                         )}
                       </td>
-                      <td>{row.emp.reg}</td>
+                      <td className="tabular">{row.emp.reg}</td>
                       <td>{row.emp.dept}</td>
-                      <td>
+                      <td className="tabular">
                         {row.workedDays} de {row.expectedDays}
                       </td>
-                      <td>{row.absences}</td>
-                      <td>{row.delays}</td>
+                      <td className="tabular">{row.absences}</td>
+                      <td className="tabular">{row.delays}</td>
                       <td>
                         <span
                           className={`badge ${
@@ -474,10 +474,9 @@ export default function SecaoRelatoriosDisponiveis({
             </div>
           )}
 
-          {/* Tabela do Relatório 2 — Horas trabalhadas */}
           {activeReport === "horas" && (
             <div className="scroll">
-              <table className="admin-table">
+              <table>
                 <thead>
                   <tr>
                     <th>Funcionário</th>
@@ -485,7 +484,7 @@ export default function SecaoRelatoriosDisponiveis({
                     <th>Horas previstas</th>
                     <th>Horas realizadas</th>
                     <th>Horas extras</th>
-                    <th>Saldo de horas demonstrativo</th>
+                    <th>Saldo demonstrativo</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -498,14 +497,18 @@ export default function SecaoRelatoriosDisponiveis({
                         </div>
                       </td>
                       <td>{row.emp.dept}</td>
-                      <td>{formatHours(row.expectedHours)}</td>
-                      <td>
+                      <td className="tabular">
+                        {formatHours(row.expectedHours)}
+                      </td>
+                      <td className="tabular">
                         <strong>{formatHours(row.workedHours)}</strong>
                       </td>
-                      <td>{formatHours(row.overtimeHours)}</td>
+                      <td className="tabular">
+                        {formatHours(row.overtimeHours)}
+                      </td>
                       <td>
                         <span
-                          className={`badge ${
+                          className={`badge tabular ${
                             row.balanceHours > 0
                               ? "ok"
                               : row.balanceHours < 0
@@ -530,19 +533,18 @@ export default function SecaoRelatoriosDisponiveis({
             </div>
           )}
 
-          {/* Tabela do Relatório 3 — Ocorrências e justificativas */}
           {activeReport === "ocorrencias" && (
             <div className="scroll">
-              <table className="admin-table">
+              <table>
                 <thead>
                   <tr>
                     <th>Funcionário</th>
-                    <th>Tipo da ocorrência</th>
+                    <th>Tipo</th>
                     <th>Data</th>
                     <th>Descrição</th>
                     <th>Status</th>
                     <th>Justificativa</th>
-                    <th>Responsável pela análise</th>
+                    <th>Responsável</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -563,7 +565,7 @@ export default function SecaoRelatoriosDisponiveis({
                           )}
                         </td>
                         <td>{typeLabel[o.type]}</td>
-                        <td>{formatDateBR(o.date)}</td>
+                        <td className="tabular">{formatDateBR(o.date)}</td>
                         <td>{o.summary}</td>
                         <td>
                           <span
@@ -600,16 +602,15 @@ export default function SecaoRelatoriosDisponiveis({
             </div>
           )}
 
-          {/* Tabela do Relatório 4 — Registros por modalidade */}
           {activeReport === "modalidades" && (
             <div className="scroll">
-              <table className="admin-table">
+              <table>
                 <thead>
                   <tr>
                     <th>Modalidade de registro</th>
-                    <th>Quantidade de registros (Jornada)</th>
-                    <th>Eventos exclusivos de acesso físico</th>
-                    <th>Percentual de utilização</th>
+                    <th>Registros de jornada</th>
+                    <th>Eventos de acesso físico</th>
+                    <th>Utilização</th>
                     <th>Período analisado</th>
                   </tr>
                 </thead>
@@ -618,18 +619,20 @@ export default function SecaoRelatoriosDisponiveis({
                     <tr key={m.modality}>
                       <td>
                         <strong>{m.label}</strong>
-                        <div className="cell-sub">{m.description}</div>
+                        {m.description && (
+                          <div className="cell-sub">{m.description}</div>
+                        )}
                       </td>
-                      <td>
+                      <td className="tabular">
                         <strong>{m.punchCount}</strong> registros de ponto
                       </td>
-                      <td>
+                      <td className="tabular">
                         {m.accessOnlyCount > 0
                           ? `${m.accessOnlyCount} eventos de portaria (sem impacto na jornada)`
                           : "0 (não aplicável)"}
                       </td>
                       <td>
-                        <span className="badge info">{m.pct}%</span>
+                        <span className="badge info tabular">{m.pct}%</span>
                       </td>
                       <td>{repAnalytics.periodRangeLabel}</td>
                     </tr>
