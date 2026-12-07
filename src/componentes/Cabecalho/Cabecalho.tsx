@@ -1,8 +1,15 @@
-import { useState } from "react";
-import { Menu, Bell } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import {
+  Menu,
+  Bell,
+  ChevronRight,
+  PanelLeft,
+  Shield,
+} from "lucide-react";
 import { useApp, roles } from "../../contexto/ContextoApp";
 import { typeLabel } from "../../dados/dadosSimulados";
-import { Role } from "../../tipos";
+import { Page, Role } from "../../tipos";
+import { navPageGroups, navPageLabels } from "../BarraLateral/BarraLateral";
 import "./Cabecalho.css";
 
 const roleNavLabels: Record<Role, string> = {
@@ -11,97 +18,144 @@ const roleNavLabels: Record<Role, string> = {
   funcionario: "Funcionário",
 };
 
-export default function Header() {
-  const { role, setRole, go, occs, employees, sidebarCollapsed, toggleSidebar } =
-    useApp();
+const groupDisplayLabels: Record<string, string> = {
+  operacao: "Operação",
+  gestao: "Gestão",
+  outros: "Outros",
+};
+
+function getBreadcrumbGroup(page: Page): string {
+  const found = navPageGroups.find((g) => g.items.includes(page));
+  return found ? groupDisplayLabels[found.id] || found.label : "PontoNexo";
+}
+
+interface HeaderProps {
+  onOpenMobileNav: () => void;
+}
+
+export default function Header({ onOpenMobileNav }: HeaderProps) {
+  const {
+    role,
+    setRole,
+    page,
+    go,
+    occs,
+    employees,
+    sidebarCollapsed,
+    toggleSidebar,
+  } = useApp();
   const [showNotif, setShowNotif] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
 
   const openOccs = occs.filter(
     (o) => o.status === "Pendente" || o.status === "Em análise",
   );
   const highPriorityOccs = openOccs.filter((o) => o.priority === "Alta");
 
+  useEffect(() => {
+    if (!showNotif) return;
+    const handleOutside = (ev: globalThis.MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(ev.target as Node)) {
+        setShowNotif(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [showNotif]);
+
   const getEmpName = (empId: string) =>
     employees.find((e) => e.id === empId)?.name ?? "Colaborador";
+
+  const currentGroup = getBreadcrumbGroup(page);
+  const currentPageLabel = navPageLabels[page];
 
   return (
     <header className="top-header">
       <div className="header-left">
+        {/* Botão Mobile */}
         <button
           type="button"
-          className="header-menu-btn"
+          className="header-icon-btn header-mobile-trigger"
+          onClick={onOpenMobileNav}
+          aria-label="Abrir menu de navegação"
+        >
+          <Menu size={19} strokeWidth={1.9} aria-hidden="true" />
+        </button>
+
+        {/* Botão Desktop para alternar recolhimento da barra lateral */}
+        <button
+          type="button"
+          className="header-icon-btn header-desktop-trigger"
           onClick={toggleSidebar}
           aria-label={
             sidebarCollapsed
               ? "Expandir menu lateral"
               : "Recolher menu lateral"
           }
-          aria-expanded={!sidebarCollapsed}
           title={
             sidebarCollapsed
-              ? "Expandir menu lateral"
-              : "Recolher menu lateral"
+              ? "Expandir barra lateral"
+              : "Recolher barra lateral"
           }
         >
-          <Menu size={20} strokeWidth={2} aria-hidden="true" />
+          <PanelLeft size={18} strokeWidth={1.85} aria-hidden="true" />
         </button>
 
-        <div
-          className="header-brand"
-          onClick={() => go(roles[role].pages[0])}
-          title="PontoNexo — Controle de Ponto"
-        >
-          <img
-            src={`${import.meta.env.BASE_URL}logo-icon.png`}
-            alt=""
-            className="header-brand-img"
+        {/* Breadcrumb + Página Atual */}
+        <nav className="header-breadcrumb" aria-label="Localização atual">
+          <span className="header-breadcrumb-section">{currentGroup}</span>
+          <ChevronRight
+            size={14}
+            strokeWidth={1.8}
+            className="header-breadcrumb-sep"
+            aria-hidden="true"
           />
-          <span className="header-brand-copy">
-            <strong>PontoN</strong>
-            <small>Gestão de Jornada</small>
-          </span>
-        </div>
+          <span className="header-breadcrumb-current">{currentPageLabel}</span>
+        </nav>
       </div>
 
-      <nav
-        className="header-navbar"
-        aria-label="Navegação de perfil e notificações"
-      >
+      <div className="header-right">
+        {/* Alternador de Perfil de Acesso (Simulação) */}
         <div
-          className="header-role-nav"
+          className="header-role-switcher"
           role="group"
           aria-label="Alternar perfil de acesso"
         >
+          <span className="header-role-prefix">
+            <Shield size={13} strokeWidth={1.9} aria-hidden="true" />
+            <span>Perfil:</span>
+          </span>
           {(Object.keys(roles) as Role[]).map((r) => (
             <button
               key={r}
               type="button"
-              className={`header-nav-btn ${role === r ? "active" : ""}`}
+              className={`header-role-btn ${role === r ? "active" : ""}`}
               onClick={() => {
                 setShowNotif(false);
                 setRole(r);
               }}
-              title={`Alternar para: ${roles[r].label}`}
+              title={`${roles[r].label} — ${roles[r].scopeNote}`}
             >
-              <span>{roleNavLabels[r]}</span>
+              {roleNavLabels[r]}
             </button>
           ))}
         </div>
 
-        <div className="header-nav-divider" aria-hidden="true" />
+        <div className="header-divider" aria-hidden="true" />
 
-        <div className="notif-wrapper">
+        {/* Notificações */}
+        <div className="notif-wrapper" ref={notifRef}>
           <button
             type="button"
-            className={`header-nav-btn header-notif-btn ${showNotif ? "active" : ""}`}
+            className={`header-notif-trigger ${showNotif ? "active" : ""}`}
             aria-label={`Notificações (${openOccs.length} pendentes)`}
-            title="Notificações de pendências"
+            aria-expanded={showNotif}
+            title="Pendências de jornada"
             onClick={() => setShowNotif((v) => !v)}
           >
-            <Bell size={17} strokeWidth={2} aria-hidden="true" />
-            <span className="header-notif-label">Notificações</span>
+            <Bell size={17} strokeWidth={1.85} aria-hidden="true" />
             {openOccs.length > 0 && (
-              <span className="header-nav-counter">{openOccs.length}</span>
+              <span className="header-notif-badge">{openOccs.length}</span>
             )}
           </button>
 
@@ -109,10 +163,16 @@ export default function Header() {
             <div
               className="notif-popover"
               role="region"
-              aria-label="Notificações"
+              aria-label="Notificações de pendências"
             >
               <div className="notif-header">
-                <strong>Pendências de Jornada ({openOccs.length})</strong>
+                <div>
+                  <strong>Pendências em aberto</strong>
+                  <span className="notif-count-sub">
+                    {openOccs.length}{" "}
+                    {openOccs.length === 1 ? "registro" : "registros"}
+                  </span>
+                </div>
                 <button
                   type="button"
                   className="btn-link"
@@ -124,6 +184,7 @@ export default function Header() {
                   Ver todas
                 </button>
               </div>
+
               <div className="notif-list">
                 {(highPriorityOccs.length > 0 ? highPriorityOccs : openOccs)
                   .slice(0, 4)
@@ -138,11 +199,22 @@ export default function Header() {
                       }}
                     >
                       <div className="notif-item-top">
-                        <span className="badge bad">{item.priority}</span>
+                        <span
+                          className={`badge ${
+                            item.priority === "Alta"
+                              ? "bad"
+                              : item.priority === "Média"
+                                ? "warn"
+                                : ""
+                          }`}
+                        >
+                          {item.priority}
+                        </span>
                         <small>{typeLabel[item.type]}</small>
                       </div>
                       <div className="notif-item-title">
-                        {getEmpName(item.empId)} — {item.summary}
+                        <strong>{getEmpName(item.empId)}</strong> —{" "}
+                        {item.summary}
                       </div>
                     </button>
                   ))}
@@ -155,7 +227,21 @@ export default function Header() {
             </div>
           )}
         </div>
-      </nav>
+
+        {/* Informações do Usuário */}
+        <div
+          className="header-user-pill"
+          title={`${roles[role].user} — ${roles[role].scopeNote}`}
+        >
+          <span className="header-user-avatar" aria-hidden="true">
+            {roles[role].avatar}
+          </span>
+          <div className="header-user-meta">
+            <strong>{roles[role].user}</strong>
+            <small>{roles[role].shortLabel}</small>
+          </div>
+        </div>
+      </div>
     </header>
   );
 }

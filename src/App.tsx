@@ -24,6 +24,7 @@ export default function App() {
 function AppContent() {
   const { page } = useApp();
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const CurrentPage = {
     overview: Overview,
@@ -36,16 +37,18 @@ function AppContent() {
 
   return (
     <div className="shell">
-      <Header />
+      <Sidebar
+        onOpenPrivacy={() => setShowPrivacyModal(true)}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
+      />
 
-      <div className="shell-body">
-        <Sidebar onOpenPrivacy={() => setShowPrivacyModal(true)} />
+      <div className="shell-main">
+        <Header onOpenMobileNav={() => setMobileNavOpen(true)} />
 
-        <div className="main">
-          <main className="page-container">
-            <CurrentPage />
-          </main>
-        </div>
+        <main className="page-container">
+          <CurrentPage />
+        </main>
       </div>
 
       <Toast />

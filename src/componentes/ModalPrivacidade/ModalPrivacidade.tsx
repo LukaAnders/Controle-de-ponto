@@ -1,3 +1,4 @@
+import { ShieldCheck, X } from "lucide-react";
 import "./ModalPrivacidade.css";
 
 interface PrivacyModalProps {
@@ -18,33 +19,59 @@ export default function PrivacyModal({ open, onClose }: PrivacyModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
-          <h2>Privacidade, LGPD e Limites do Protótipo</h2>
-          <button type="button" className="btn" onClick={onClose}>
-            Fechar
+          <div className="privacy-modal-title">
+            <span className="privacy-modal-icon" aria-hidden="true">
+              <ShieldCheck size={18} strokeWidth={1.9} />
+            </span>
+            <div>
+              <h2>Privacidade, LGPD e Governança</h2>
+              <p className="sub">
+                Princípios de Privacy by Design aplicados ao PontoNexo
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn sm icon-only"
+            aria-label="Fechar"
+            onClick={onClose}
+          >
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
-        <p className="sub privacy-modal-intro">
-          O PontoNexo foi projetado aplicando princípios de privacidade desde a concepção (Privacy by Design) para fins acadêmicos e demonstrativos.
-        </p>
+
         <div className="info-box">
-          <strong>1. Dados estritamente fictícios e sem coleta biométrica</strong>
+          <strong>1. Dados fictícios e ausência de coleta biométrica</strong>
           <p>
-            Nenhuma câmera, leitor biométrico, catraca física ou relógio de ponto real é acionado. A etapa de verificação facial do Ponto Digital e a leitura da Catraca Biométrica utilizam animações visuais locais, sem capturar imagens ou dados pessoais sensíveis.
+            Nenhuma câmera, leitor biométrico, catraca física ou relógio de
+            ponto real é acionado. A etapa de verificação facial do Ponto
+            Digital e a leitura da Catraca Biométrica utilizam simulações
+            visuais locais, sem capturar imagens ou dados pessoais sensíveis.
           </p>
         </div>
+
         <div className="info-box">
           <strong>2. Governança de IA e supervisão humana</strong>
           <p>
-            O Assistente de IA e o bloco “Sugestão do assistente” atuam exclusivamente como apoio informativo e operacional. O sistema não realiza aprovações ou rejeições automáticas de justificativas nem toma decisões trabalhistas autônomas.
+            O Assistente e os blocos de síntese operacional atuam exclusivamente
+            como apoio informativo. O sistema não executa aprovações ou
+            rejeições automáticas de justificativas nem toma decisões
+            trabalhistas autônomas.
           </p>
         </div>
+
         <div className="info-box">
-          <strong>3. Requisitos para uma eventual implantação real (LGPD)</strong>
+          <strong>3. Requisitos para implantação produtiva (LGPD)</strong>
           <p>
-            Como sistemas de ponto com biometria tratam dados pessoais sensíveis (Art. 5º, II e Art. 11 da Lei nº 13.709/2018 — LGPD), uma implementação produtiva exigiria avaliação jurídica formal, definição de base legal apropriada, controle de acesso autenticado no servidor, criptografia, políticas de retenção e descarte seguro, além de homologação técnica conforme normas trabalhistas vigentes (Portaria MTP nº 671/2021). Este protótipo acadêmico não possui certificação legal.
+            Sistemas de ponto com biometria tratam dados pessoais sensíveis
+            (Art. 5º, II e Art. 11 da Lei nº 13.709/2018 — LGPD). Uma operação
+            real exige definição de base legal apropriada, autenticação em
+            servidor, criptografia, políticas de retenção e homologação técnica
+            conforme Portaria MTP nº 671/2021.
           </p>
         </div>
-        <div className="row privacy-modal-footer">
+
+        <div className="modal-footer">
           <button type="button" className="btn primary" onClick={onClose}>
             Entendi
           </button>
@@ -53,4 +80,3 @@ export default function PrivacyModal({ open, onClose }: PrivacyModalProps) {
     </div>
   );
 }
-

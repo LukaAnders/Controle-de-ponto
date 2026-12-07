@@ -37,12 +37,12 @@ function loadFromStorage<T>(key: string, fallback: T): T {
 }
 
 export const pageNames: Record<Page, string> = {
-  overview: "Visão operacional",
-  punch: "Central de Ponto",
+  overview: "Visão geral",
+  punch: "Central de ponto",
   timebank: "Banco de horas",
   employees: "Funcionários",
-  occurrences: "Ocorrências e justificativas",
-  assistant: "Assistente de IA",
+  occurrences: "Ocorrências",
+  assistant: "Assistente",
 };
 
 export const roles: Record<
