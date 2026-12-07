@@ -1,12 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import {
-  Download,
-  FilePlus2,
-  Clock,
-  TrendingUp,
-  AlertCircle,
-  CalendarCheck,
-} from "lucide-react";
+import { Download, FilePlus2 } from "lucide-react";
 import { useApp, SELF } from "../../contexto/ContextoApp";
 import PageHeader from "../../componentes/CabecalhoPagina/CabecalhoPagina";
 import "./BancoDeHoras.css";
@@ -388,7 +381,7 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
                 className="btn"
                 onClick={() => go("occurrences")}
               >
-                <FilePlus2 size={15} strokeWidth={1.85} aria-hidden="true" />
+                <FilePlus2 size={14} strokeWidth={1.85} aria-hidden="true" />
                 <span>Solicitar ajuste</span>
               </button>
               <button
@@ -396,7 +389,7 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
                 className="btn primary"
                 onClick={handleExportCsv}
               >
-                <Download size={15} strokeWidth={1.9} aria-hidden="true" />
+                <Download size={14} strokeWidth={1.9} aria-hidden="true" />
                 <span>Exportar CSV</span>
               </button>
             </>
@@ -404,7 +397,7 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
         />
       )}
 
-      {/* 1. Identificação do Funcionário */}
+      {/* 1. Identificação do Colaborador */}
       {selectedEmployee && (
         <section className="tb-identity-bar" aria-label="Colaborador selecionado">
           <div className="tb-emp-profile">
@@ -414,7 +407,10 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
             <div className="tb-emp-info">
               <div className="tb-emp-name-row">
                 <strong>{selectedEmployee.name}</strong>
-                <span className="badge info">{selectedEmployee.mode}</span>
+                <span className="inline-indicator">
+                  <span className="inline-indicator-dot blue" />
+                  {selectedEmployee.mode}
+                </span>
               </div>
               <div className="tb-emp-meta">
                 <span>Matrícula {selectedEmployee.reg}</span>
@@ -448,10 +444,10 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
             {embedded && (
               <button
                 type="button"
-                className="btn sm primary-outline"
+                className="btn sm"
                 onClick={handleExportCsv}
               >
-                <Download size={14} aria-hidden="true" />
+                <Download size={13} aria-hidden="true" />
                 <span>Exportar CSV</span>
               </button>
             )}
@@ -459,96 +455,76 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
         </section>
       )}
 
-      {/* 2. Indicadores do Banco de Horas (Saldo Acumulado como destaque principal) */}
-      <section className="tb-metrics-layout" aria-label="Resumo do banco de horas">
-        {/* Destaque Principal: Saldo Acumulado */}
-        <div className="kpi-card featured tb-hero-balance">
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Saldo acumulado</span>
+      {/* 2. Faixa Unificada de Indicadores (Saldo Acumulado como destaque principal) */}
+      <section
+        className="metric-strip tb-metric-strip"
+        aria-label="Resumo do banco de horas"
+      >
+        <div className="metric-cell featured">
+          <div className="tb-featured-head">
+            <span className="metric-label">Saldo acumulado</span>
             <span
               className={`tb-hero-status ${
                 summary.isNegative ? "negative" : "positive"
               }`}
             >
-              {summary.isNegative ? "Saldo devedor" : "Saldo positivo"}
+              {summary.isNegative ? "Devedor" : "Positivo"}
             </span>
           </div>
-
-          <div className="kpi-card-main">
-            <strong className="tb-hero-balance-value tabular">
-              {summary.currentBalance}
-            </strong>
+          <div className="metric-value-row">
+            <strong className="metric-value">{summary.currentBalance}</strong>
           </div>
-
-          <div className="kpi-card-foot">
-            <span>Posição consolidada em 26/10/2026</span>
-            <strong>Outubro / 2026</strong>
-          </div>
+          <span className="metric-sub">
+            Posição consolidada em <strong>26/10/2026</strong>
+          </span>
         </div>
 
-        {/* Indicadores Secundários Limpos */}
-        <div className="kpi-card">
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Horas registradas</span>
-            <span className="kpi-icon-box blue">
-              <Clock size={15} strokeWidth={1.9} aria-hidden="true" />
-            </span>
+        <div className="metric-cell">
+          <span className="metric-label">
+            <span className="metric-dot blue" />
+            Horas registradas
+          </span>
+          <div className="metric-value-row">
+            <strong className="metric-value">{summary.totalWorked}</strong>
           </div>
-          <div className="kpi-card-main">
-            <strong className="kpi-card-value">{summary.totalWorked}</strong>
-          </div>
-          <div className="kpi-card-foot">
-            <span>Base 08:00/dia</span>
-            <strong>{allRows.length} dias apurados</strong>
-          </div>
+          <span className="metric-sub">
+            <strong>{allRows.length}</strong> dias apurados · base 08:00/dia
+          </span>
         </div>
 
-        <div className="kpi-card">
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Débitos no período</span>
+        <div className="metric-cell">
+          <span className="metric-label">
             <span
-              className={`kpi-icon-box ${
+              className={`metric-dot ${
                 summary.debitDays > 0 ? "warn" : "ok"
               }`}
-            >
-              <AlertCircle size={15} strokeWidth={1.9} aria-hidden="true" />
-            </span>
+            />
+            Débitos no período
+          </span>
+          <div className="metric-value-row">
+            <strong className="metric-value">{summary.totalDebit}</strong>
           </div>
-          <div className="kpi-card-main">
-            <strong
-              className={`kpi-card-value ${
-                summary.debitDays > 0 ? "tone-bad" : ""
-              }`}
-            >
-              {summary.totalDebit}
-            </strong>
-          </div>
-          <div className="kpi-card-foot">
-            <span>Ocorrências de débito</span>
+          <span className="metric-sub">
             <strong>
               {summary.debitDays} {summary.debitDays === 1 ? "dia" : "dias"}
-            </strong>
-          </div>
+            </strong>{" "}
+            com variação negativa
+          </span>
         </div>
 
-        <div className="kpi-card">
-          <div className="kpi-card-top">
-            <span className="kpi-card-label">Ciclo de compensação</span>
-            <span className="kpi-icon-box ok">
-              <CalendarCheck size={15} strokeWidth={1.9} aria-hidden="true" />
-            </span>
+        <div className="metric-cell">
+          <span className="metric-label">
+            <span className="metric-dot ok" />
+            Ciclo de compensação
+          </span>
+          <div className="metric-value-row">
+            <strong className="metric-value">31/12/2026</strong>
           </div>
-          <div className="kpi-card-main">
-            <strong className="kpi-card-value">31/12/2026</strong>
-          </div>
-          <div className="kpi-card-foot">
-            <span>Fechamento trimestral</span>
-            <strong>Vigente</strong>
-          </div>
+          <span className="metric-sub">Fechamento trimestral vigente</span>
         </div>
       </section>
 
-      {/* 3. Movimentações Diárias */}
+      {/* 3. Movimentações Diárias com Abas Integradas */}
       <section className="surface-panel">
         <div className="surface-panel-header">
           <div className="surface-panel-title-group">
@@ -557,9 +533,11 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
               Horas cumpridas, variações negativas e saldo progressivo por data
             </span>
           </div>
+        </div>
 
+        <div className="table-tabs-bar">
           <div
-            className="segmented-tabs"
+            className="underline-tabs"
             role="tablist"
             aria-label="Filtrar movimentações"
           >
@@ -567,41 +545,44 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
               type="button"
               role="tab"
               aria-selected={filterMode === "all"}
-              className={`segmented-tab ${filterMode === "all" ? "active" : ""}`}
+              className={`underline-tab ${filterMode === "all" ? "active" : ""}`}
               onClick={() => setFilterMode("all")}
             >
-              <span>Todos</span>
-              <span className="segmented-count">{allRows.length}</span>
+              <span>Todos os dias</span>
+              <span className="underline-tab-count">{allRows.length}</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={filterMode === "debit"}
-              className={`segmented-tab ${
+              className={`underline-tab ${
                 filterMode === "debit" ? "active" : ""
               }`}
               onClick={() => setFilterMode("debit")}
             >
               <span>Com débito</span>
-              <span className="segmented-count">{summary.debitDays}</span>
+              <span className="underline-tab-count">{summary.debitDays}</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={filterMode === "extra"}
-              className={`segmented-tab ${
+              className={`underline-tab ${
                 filterMode === "extra" ? "active" : ""
               }`}
               onClick={() => setFilterMode("extra")}
             >
               <span>Horas extras</span>
-              <span className="segmented-count">{summary.extraDays}</span>
+              <span className="underline-tab-count">{summary.extraDays}</span>
             </button>
           </div>
         </div>
 
         <div className="scroll">
-          <table className="tb-table" aria-label="Movimentações do banco de horas">
+          <table
+            className="tb-table"
+            aria-label="Movimentações do banco de horas"
+          >
             <thead>
               <tr>
                 <th>Data</th>
@@ -660,9 +641,11 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
 
                       <td>
                         {hasDebit ? (
-                          <span className="badge bad tabular">{row.debit}</span>
+                          <span className="tb-debit-text tabular">
+                            {row.debit}
+                          </span>
                         ) : (
-                          <span className="tb-zero-val tabular">00:00</span>
+                          <span className="tb-zero-val tabular">—</span>
                         )}
                       </td>
 
@@ -672,7 +655,6 @@ export default function BancoDeHoras({ embedded = false }: BancoDeHorasProps) {
                             isNegativeBalance ? "bad" : "ok"
                           }`}
                         >
-                          <TrendingUp size={11} aria-hidden="true" />
                           {row.balance}
                         </span>
                       </td>
