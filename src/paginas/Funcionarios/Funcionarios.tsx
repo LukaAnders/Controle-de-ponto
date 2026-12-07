@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  UserPlus,
-  Users,
-  UserCheck,
-  Laptop,
-  AlertTriangle,
-} from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { useApp, roles } from "../../contexto/ContextoApp";
 import { depts, TODAY } from "../../dados/dadosSimulados";
 import { Employee } from "../../tipos";
@@ -118,13 +112,13 @@ export default function Employees() {
 
   return (
     <div className="page-stack employees-page">
-      {/* 1. Cabeçalho com título, alternador de visão e botão de cadastrar */}
+      {/* 1. Cabeçalho limpo */}
       <PageHeader
         title="Funcionários"
         description={
           role === "gestor"
-            ? "Gestão de colaboradores, escalas semanais e jornada do setor de Tecnologia."
-            : "Administração cadastral, regimes de trabalho, escalas e autorizações remotas."
+            ? "Quadro de colaboradores, escalas semanais e jornada do setor de Tecnologia."
+            : "Gestão cadastral, regimes de trabalho, escalas e autorizações de home office."
         }
         actions={
           <>
@@ -178,7 +172,7 @@ export default function Employees() {
                   setEd(blank());
                 }}
               >
-                <UserPlus size={15} strokeWidth={1.9} aria-hidden="true" />
+                <UserPlus size={14} strokeWidth={1.9} aria-hidden="true" />
                 <span>Cadastrar funcionário</span>
               </button>
             )}
@@ -190,127 +184,107 @@ export default function Employees() {
         <BancoDeHoras embedded />
       ) : (
         <>
-          {/* 2. Indicadores resumidos */}
-          <section className="kpi-grid" aria-label="Resumo do quadro">
-            <div className="kpi-card">
-              <div className="kpi-card-top">
-                <span className="kpi-card-label">Colaboradores filtrados</span>
-                <span className="kpi-icon-box">
-                  <Users size={15} strokeWidth={1.9} aria-hidden="true" />
-                </span>
+          {/* 2. Faixa enxuta e alinhada de indicadores */}
+          <section className="metric-strip" aria-label="Resumo do quadro">
+            <div className="metric-cell">
+              <span className="metric-label">
+                <span className="metric-dot blue" />
+                Colaboradores
+              </span>
+              <div className="metric-value-row">
+                <strong className="metric-value">{list.length}</strong>
               </div>
-              <div className="kpi-card-main">
-                <strong className="kpi-card-value">{list.length}</strong>
-              </div>
-              <div className="kpi-card-foot">
-                <span>No escopo do perfil</span>
-                <strong>{employees.length} total</strong>
-              </div>
+              <span className="metric-sub">
+                de <strong>{employees.length}</strong> no escopo do perfil
+              </span>
             </div>
 
-            <div className="kpi-card">
-              <div className="kpi-card-top">
-                <span className="kpi-card-label">Cadastros ativos</span>
-                <span className="kpi-icon-box ok">
-                  <UserCheck size={15} strokeWidth={1.9} aria-hidden="true" />
-                </span>
-              </div>
-              <div className="kpi-card-main">
-                <strong className="kpi-card-value tone-ok">
+            <div className="metric-cell">
+              <span className="metric-label">
+                <span className="metric-dot ok" />
+                Cadastros ativos
+              </span>
+              <div className="metric-value-row">
+                <strong className="metric-value">
                   {activeEmployees.length}
                 </strong>
               </div>
-              <div className="kpi-card-foot">
-                <span>Inativos</span>
-                <strong>{list.length - activeEmployees.length}</strong>
-              </div>
+              <span className="metric-sub">
+                <strong>{list.length - activeEmployees.length}</strong> inativo
+                {list.length - activeEmployees.length === 1 ? "" : "s"}
+              </span>
             </div>
 
-            <div className="kpi-card">
-              <div className="kpi-card-top">
-                <span className="kpi-card-label">Home office autorizado</span>
-                <span className="kpi-icon-box blue">
-                  <Laptop size={15} strokeWidth={1.9} aria-hidden="true" />
-                </span>
-              </div>
-              <div className="kpi-card-main">
-                <strong className="kpi-card-value">
+            <div className="metric-cell">
+              <span className="metric-label">
+                <span className="metric-dot blue" />
+                Home office ativo
+              </span>
+              <div className="metric-value-row">
+                <strong className="metric-value">
                   {remoteAuthorized.length}
                 </strong>
               </div>
-              <div className="kpi-card-foot">
-                <span>Regimes híbrido/remoto</span>
-                <strong>Com vigência ativa</strong>
-              </div>
+              <span className="metric-sub">Autorização vigente no RH</span>
             </div>
 
-            <div className="kpi-card">
-              <div className="kpi-card-top">
-                <span className="kpi-card-label">Revisar permissão</span>
+            <div className="metric-cell">
+              <span className="metric-label">
                 <span
-                  className={`kpi-icon-box ${
+                  className={`metric-dot ${
                     pendingRemote.length > 0 ? "warn" : "ok"
                   }`}
-                >
-                  <AlertTriangle
-                    size={15}
-                    strokeWidth={1.9}
-                    aria-hidden="true"
-                  />
-                </span>
+                />
+                Revisar permissão
+              </span>
+              <div className="metric-value-row">
+                <strong className="metric-value">{pendingRemote.length}</strong>
               </div>
-              <div className="kpi-card-main">
-                <strong
-                  className={`kpi-card-value ${
-                    pendingRemote.length > 0 ? "tone-warn" : ""
-                  }`}
-                >
-                  {pendingRemote.length}
-                </strong>
-              </div>
-              <div className="kpi-card-foot">
-                <span>Sem autorização ou vencida</span>
-                <strong>{pendingRemote.length > 0 ? "Atenção" : "Em dia"}</strong>
-              </div>
+              <span className="metric-sub">
+                {pendingRemote.length > 0
+                  ? "Sem autorização ou vencida"
+                  : "Todas as permissões em dia"}
+              </span>
             </div>
           </section>
 
-          {/* 3. Barra de pesquisa e filtros organizados */}
-          <EmployeeFilters
-            q={q}
-            setQ={setQ}
-            d={d}
-            setD={setD}
-            m={m}
-            setM={setM}
-            s={s}
-            setS={setS}
-            role={role}
-            onClear={() => {
-              setQ("");
-              setD("");
-              setS("");
-              setM("");
-            }}
-          />
-
-          {/* 4. Tabela essencial + Painel lateral de detalhes */}
+          {/* 3. Superfície única: Barra de pesquisa + filtros integrada à tabela */}
           <div className="split">
-            {viewMode === "table" ? (
-              <EmployeeTable
-                list={list}
-                detailId={detailId}
+            <div className="surface-panel">
+              <EmployeeFilters
+                q={q}
+                setQ={setQ}
+                d={d}
+                setD={setD}
+                m={m}
+                setM={setM}
+                s={s}
+                setS={setS}
                 role={role}
-                onSelectDetail={setDetailId}
-                onEdit={handleOpenEdit}
+                onClear={() => {
+                  setQ("");
+                  setD("");
+                  setS("");
+                  setM("");
+                }}
               />
-            ) : (
-              <EmployeeScheduleGrid
-                list={list}
-                detailId={detailId}
-                onSelectDetail={setDetailId}
-              />
-            )}
+
+              {viewMode === "table" ? (
+                <EmployeeTable
+                  list={list}
+                  detailId={detailId}
+                  role={role}
+                  onSelectDetail={setDetailId}
+                  onEdit={handleOpenEdit}
+                />
+              ) : (
+                <EmployeeScheduleGrid
+                  list={list}
+                  detailId={detailId}
+                  onSelectDetail={setDetailId}
+                />
+              )}
+            </div>
 
             {selectedEmp && (
               <EmployeeDetailPanel
