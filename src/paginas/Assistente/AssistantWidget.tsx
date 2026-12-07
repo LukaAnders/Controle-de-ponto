@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Bot, MessageSquare, X, ArrowUpRight } from "lucide-react";
 import { useApp } from "../../contexto/ContextoApp";
 import ChatConversation from "./componentes/ChatConversation";
 import "./AssistantWidget.css";
@@ -12,23 +13,32 @@ export default function AssistantWidget() {
   return (
     <div className="assistant-widget-root">
       {open && (
-        <section className="assistant-widget-panel" aria-label="Chat do assistente PontoNexo">
+        <section
+          className="assistant-widget-panel"
+          aria-label="Chat do assistente PontoNexo"
+        >
           <header className="assistant-widget-header">
-            <div className="assistant-widget-avatar" aria-hidden="true">✦</div>
+            <div className="assistant-widget-avatar" aria-hidden="true">
+              <Bot size={17} strokeWidth={1.9} />
+            </div>
             <div className="assistant-widget-heading">
               <strong>Assistente PontoNexo</strong>
-              <span><i /> Pronto para ajudar</span>
+              <span>
+                <i aria-hidden="true" /> Orientação operacional
+              </span>
             </div>
             <button
               type="button"
-              className="assistant-widget-close"
-              aria-label="Fechar chat"
+              className="btn sm icon-only"
+              aria-label="Fechar assistente"
               onClick={() => setOpen(false)}
             >
-              ×
+              <X size={15} aria-hidden="true" />
             </button>
           </header>
+
           <ChatConversation compact />
+
           <button
             className="assistant-widget-full-link"
             type="button"
@@ -37,7 +47,8 @@ export default function AssistantWidget() {
               go("assistant");
             }}
           >
-            Abrir página completa do assistente <span aria-hidden="true">↗</span>
+            <span>Abrir página completa do assistente</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
           </button>
         </section>
       )}
@@ -50,11 +61,13 @@ export default function AssistantWidget() {
         onClick={() => setOpen((value) => !value)}
       >
         {open ? (
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          <X size={18} strokeWidth={1.9} aria-hidden="true" />
         ) : (
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.4A7.5 7.5 0 1 1 20 11.5Z" /><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" /></svg>
+          <>
+            <MessageSquare size={16} strokeWidth={1.9} aria-hidden="true" />
+            <span>Assistente</span>
+          </>
         )}
-        {!open && <span>Ajuda</span>}
       </button>
     </div>
   );
