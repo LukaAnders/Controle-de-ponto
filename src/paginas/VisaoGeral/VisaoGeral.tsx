@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock, ClipboardCheck, Calendar, RotateCcw } from "lucide-react";
+import { Clock, ClipboardCheck, RotateCcw } from "lucide-react";
 import { useApp } from "../../contexto/ContextoApp";
 import { depts } from "../../dados/dadosSimulados";
 import PageHeader from "../../componentes/CabecalhoPagina/CabecalhoPagina";
@@ -47,13 +47,13 @@ export default function Overview() {
         title="Visão geral"
         description={
           role === "gestor"
-            ? "Acompanhamento consolidado de frequência, jornada e pendências do setor de Tecnologia."
-            : "Panorama operacional de jornada, frequência, ocorrências e registros de ponto da organização."
+            ? "Indicadores consolidados de jornada e pendências do setor de Tecnologia."
+            : "Acompanhamento consolidado de frequência, jornada, ocorrências e registros de ponto."
         }
         actions={
           <>
             <button type="button" className="btn" onClick={() => go("punch")}>
-              <Clock size={15} strokeWidth={1.85} aria-hidden="true" />
+              <Clock size={14} strokeWidth={1.85} aria-hidden="true" />
               <span>Central de ponto</span>
             </button>
             <button
@@ -61,15 +61,15 @@ export default function Overview() {
               className="btn primary"
               onClick={() => go("occurrences", { open: "1" })}
             >
-              <ClipboardCheck size={15} strokeWidth={1.9} aria-hidden="true" />
+              <ClipboardCheck size={14} strokeWidth={1.9} aria-hidden="true" />
               <span>Resolver pendências ({openOccs.length})</span>
             </button>
           </>
         }
       />
 
-      {/* 2. Filtros de período e setor */}
-      <div className="toolbar-surface overview-toolbar">
+      {/* 2. Filtros de período e setor — Barra limpa sem card extra */}
+      <div className="inline-controls-bar overview-controls">
         <div className="overview-period-group">
           <div
             className="segmented-tabs"
@@ -106,8 +106,7 @@ export default function Overview() {
           </div>
 
           <span className="overview-range-label">
-            <Calendar size={13} strokeWidth={1.85} aria-hidden="true" />
-            <span>{analytics.periodRangeLabel}</span>
+            {analytics.periodRangeLabel}
           </span>
         </div>
 
@@ -142,23 +141,23 @@ export default function Overview() {
           {(deptFilter || modeFilter) && (
             <button
               type="button"
-              className="btn sm"
+              className="btn sm ghost"
               onClick={() => {
                 setDeptFilter("");
                 setModeFilter("");
               }}
             >
-              <RotateCcw size={13} aria-hidden="true" />
+              <RotateCcw size={12.5} aria-hidden="true" />
               <span>Limpar</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* 3. Indicadores principais */}
+      {/* 3. Indicadores principais (Faixa unificada de alta legibilidade) */}
       <KpiCards analytics={analytics} go={go} />
 
-      {/* 4. Pendências prioritárias do RH */}
+      {/* 4. Pendências prioritárias do RH (Faixa enxuta de triagem) */}
       <RhPrioritiesTable openOccs={openOccs} go={go} />
 
       {/* 5. Gráficos analíticos */}

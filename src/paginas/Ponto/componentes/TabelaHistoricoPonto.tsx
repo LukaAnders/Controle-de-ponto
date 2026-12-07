@@ -39,56 +39,54 @@ export default function PunchHistoryTable({
           </span>
         </div>
 
-        <div className="filter-controls">
-          <div
-            className="segmented-tabs"
-            role="tablist"
-            aria-label="Filtrar por tipo de evento"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={kindTab === "all"}
-              className={`segmented-tab ${kindTab === "all" ? "active" : ""}`}
-              onClick={() => setKindTab("all")}
-            >
-              <span>Todos</span>
-              <span className="segmented-count">{recs.length}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={kindTab === "ponto"}
-              className={`segmented-tab ${kindTab === "ponto" ? "active" : ""}`}
-              onClick={() => setKindTab("ponto")}
-            >
-              <span>Ponto</span>
-              <span className="segmented-count">{punchCount}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={kindTab === "acesso"}
-              className={`segmented-tab ${
-                kindTab === "acesso" ? "active" : ""
-              }`}
-              onClick={() => setKindTab("acesso")}
-            >
-              <span>Acesso físico</span>
-              <span className="segmented-count">{accessCount}</span>
-            </button>
-          </div>
+        <select
+          aria-label="Filtrar por modalidade"
+          value={modFilter}
+          onChange={(ev) => setModFilter(ev.target.value)}
+        >
+          <option value="">Todas as modalidades</option>
+          <option value="Digital">Ponto digital</option>
+          <option value="Catraca">Catraca biométrica</option>
+          <option value="Convencional">Relógio convencional</option>
+        </select>
+      </div>
 
-          <select
-            aria-label="Filtrar por modalidade"
-            value={modFilter}
-            onChange={(ev) => setModFilter(ev.target.value)}
+      <div className="table-tabs-bar">
+        <div
+          className="underline-tabs"
+          role="tablist"
+          aria-label="Filtrar por tipo de evento"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={kindTab === "all"}
+            className={`underline-tab ${kindTab === "all" ? "active" : ""}`}
+            onClick={() => setKindTab("all")}
           >
-            <option value="">Todas as modalidades</option>
-            <option value="Digital">Ponto digital</option>
-            <option value="Catraca">Catraca biométrica</option>
-            <option value="Convencional">Relógio convencional</option>
-          </select>
+            <span>Todos os eventos</span>
+            <span className="underline-tab-count">{recs.length}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={kindTab === "ponto"}
+            className={`underline-tab ${kindTab === "ponto" ? "active" : ""}`}
+            onClick={() => setKindTab("ponto")}
+          >
+            <span>Registros de ponto</span>
+            <span className="underline-tab-count">{punchCount}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={kindTab === "acesso"}
+            className={`underline-tab ${kindTab === "acesso" ? "active" : ""}`}
+            onClick={() => setKindTab("acesso")}
+          >
+            <span>Acessos físicos</span>
+            <span className="underline-tab-count">{accessCount}</span>
+          </button>
         </div>
       </div>
 
@@ -118,9 +116,14 @@ export default function PunchHistoryTable({
                       </div>
                     )}
                   </td>
-                  <td>{r.modality}</td>
+                  <td className="muted-cell">{r.modality}</td>
                   <td>
-                    <span className={`badge ${isAccessOnly ? "" : "info"}`}>
+                    <span className="inline-indicator">
+                      <span
+                        className={`inline-indicator-dot ${
+                          isAccessOnly ? "" : "blue"
+                        }`}
+                      />
                       {r.kind}
                     </span>
                   </td>
